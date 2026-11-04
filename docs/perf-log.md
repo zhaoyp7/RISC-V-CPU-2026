@@ -2,6 +2,37 @@
 
 > 本轮最新评分目标：IPC **>1.0985**、面积 **<36,000µm²**、频率至少300MHz；满足后优先提高频率（400MHz加2分、500MHz加4分）。当前最终综合口径为同源opt，diagnose保留作趋势对照。
 
+<!-- FREQ_THREE_ROUNDS_20261104_BEGIN -->
+## 2026-11-04 三轮提频（已完成）
+
+同配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。窗口起点为结果独立采样＋乘法分组进位版，diag428.273MHz／34,188.994µm²、opt493.256MHz／32,742.775µm²；已确认main opt仍为493.494MHz／32,862.550µm²。本窗口只串行diagnose，未运行opt。
+
+| 同配置 diagnose | IPC | MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| CDB保证提示局部独热相位 | 1.105023 | 423.140 | 34,154.148 |
+| CDB双口并行仲裁 | 1.105023 | 424.896 | 34,151.436 |
+| lane1缓冲及PRF预译码提前采样 | 1.105023 | 423.666 | 34,195.730 |
+| 窗口起点 | 1.105023 | 428.273 | 34,188.994 |
+| main 9bf7020 | 1.105023 | 422.617 | 34,184.402 |
+
+CDB保证提示局部独热相位（26b376c）：相对当轮保留基线，频率-1.198%、面积-0.102%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过，13组CDB仲裁／保证提示专项通过。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降1.198%，不采用；下一轮恢复窗口起点。[核验](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.308ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/synth/diagnose/all-path-origins.json)。
+
+CDB双口并行仲裁（2bc4111）：相对当轮保留基线，频率-0.788%、面积-0.110%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过，13组CDB仲裁／保证提示专项通过。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降0.788%，不采用；第三轮继续从窗口起点开始。[核验](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.293ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/synth/diagnose/all-path-origins.json)。
+
+lane1缓冲及PRF预译码提前采样（da1e8eb）：相对当轮保留基线，频率-1.076%、面积+0.020%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；高W1／默认W2也新跑各19/19及六perf。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降1.076%、面积增加0.020%，不采用；三轮结束后恢复已确认opt最快的main生产RTL。[核验](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.300ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/synth/diagnose/all-path-origins.json)。
+
+第三轮只修改lane1。同时提前采样lane0的草稿在后端DIV/REM专项出现8处失败，未进入综合；已撤销lane0部分，表中只记录修正后版本。
+
+三轮均未超过428.273MHz诊断起点，不采用新RTL；工作区生产RTL已恢复到main 9bf7020并核对一致。已确认最快opt仍为main的493.494MHz／32,862.550µm²；起点493.256MHz与三个新试验均以独立标签保留。main分支未修改，未推送。第三轮首条路径为alu_valid_q→LSQ查询快照，2.300ns；前两轮为数据缓存寄存块→LSQ表项更新。后续需同时对照main实际opt路径，继续拆分LSQ查询／更新的晚到控制条件。[本轮结论](../build/freq_three_rounds_20261104/final-decision.json)、[第三轮复现配置](../tools/perf_stats/profiles/frequency-lane1-buffer-sampling-20261104.json)。
+
+<!-- FREQ_THREE_ROUNDS_20261104_END -->
+
 <!-- RESULT_SAMPLING_OPT_20261104_BEGIN -->
 ## 2026-11-04 结果独立采样＋乘法末级分组进位 opt（已完成）
 
@@ -19,7 +50,7 @@
 IPC>1.0985、面积<36,000µm²、频率≥300MHz的条件：通过；按既有评分表对应102分。频率未超过main，不升级已确认频率基线；试验源码和opt结果独立保留。main仍为9bf7020，本次未合并或推送。
 证据：[opt同源核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/opt-verification.json)、[main同模式对照](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/main-opt-comparison.json)、[功能验证范围](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json)、[复现配置](../tools/perf_stats/profiles/frequency-result-sampling-prefix-20261104.json)。
 
-首条opt路径到达1.981ns；寄存器映射为CDB仲裁相位寄存块→后端结果寄存块，尚未把终点细化为具体字段，见[路径证据](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/synth/opt/all-path-origins.json)。
+首条opt路径到达1.981ns；寄存器映射为CDB仲裁相位寄存块→后端寄存块；组合锥中已追到派发操作数就绪判断，尚未把终点细化为具体字段，见[路径证据](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/synth/opt/all-path-origins.json)。
 
 <!-- RESULT_SAMPLING_OPT_20261104_END -->
 
@@ -932,6 +963,9 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-10-30 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,181.631 (diag) | 418.643 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；独立IQ普通／load提示12组及IW3兼容检查通过；等待组合对照；两小时提频试验 |
 | 2026-11-04 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) / 195e5a6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,198.092 (diag) | 425.426 (diag) | 三套新跑各19/19、六perf同周期、后端专项通过；同源统计复用；保留决定见本轮记录 |
 | 2026-11-04 | `freq-result-sampling-prefix-opt-20261104` / 1073e20 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,742.775 (opt) | 493.256 (opt) | 同源三套新跑各19/19、模块专项通过；一次opt核验完成，main未改；频率未超过main，不升级已确认频率基线；试验源码和opt结果独立保留 |
+| 2026-11-04 | [冻结 CDB保证提示局部独热相位](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json) / 26b376c | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,154.148 (diag) | 423.140 (diag) | 高W2 19/19、六perf同周期；模块专项覆盖见本轮记录；仅diag，未opt |
+| 2026-11-04 | [冻结 CDB双口并行仲裁](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json) / 2bc4111 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,151.436 (diag) | 424.896 (diag) | 高W2 19/19、六perf同周期；模块专项覆盖见本轮记录；仅diag，未opt |
+| 2026-11-04 | [冻结 lane1缓冲及PRF预译码提前采样](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json) / da1e8eb | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,195.730 (diag) | 423.666 (diag) | 三套新跑各19/19、六perf同周期；后端专项通过；仅diag，未opt |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1152,6 +1186,9 @@ ALU，必须先确认 IPC 不低于 0.60。
 | v150 IQ访存类型位独热选择；两小时提频 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | 1.105023 | 0.836251 | 34,181.631 | 418.643 | — | — |
 | 20261104 结果数据独立采样 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) | 1.105023 | 0.836251 | 34,198.092 | 425.426 | — | — |
 | 20261104 独立采样＋乘法末级分组进位；opt已完成 | [opt核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/opt-verification.json) | 1.105023 | 0.836251 | 34,188.994 | 428.273 | 32,742.775 | 493.256 |
+| 三轮提频：CDB保证提示局部独热相位 | [冻结 CDB保证提示局部独热相位](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json) | 1.105023 | — | 34,154.148 | 423.140 | — | — |
+| 三轮提频：CDB双口并行仲裁 | [冻结 CDB双口并行仲裁](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json) | 1.105023 | — | 34,151.436 | 424.896 | — | — |
+| 三轮提频：lane1缓冲及PRF预译码提前采样 | [冻结 lane1缓冲及PRF预译码提前采样](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json) | 1.105023 | 0.836251 | 34,195.730 | 423.666 | — | — |
 
 新增行的“—”表示没有对应同源 opt 数据；不复用历史 main 或其他候选的 opt。
 
