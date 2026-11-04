@@ -434,27 +434,6 @@ module lsq #(
       if (valid[i_count]) count = count + 1'b1;
   end
 
-  // Prepare age data only in unowned slots. Registered allocation capacity
-  // forbids accepting a currently valid id, so every new owner captures the
-  // same sequence on its admission edge without the late alloc_fire enable.
-  always_ff @(posedge clk)if(!reset)begin
-    for(integer prelane=0;prelane<W;prelane=prelane+1)
-      if(alloc_valid[prelane] && !valid[alloc_id[prelane*LW+:LW]])
-        seq[alloc_id[prelane*LW+:LW]*32+:32]<=seq_base+32'(prelane);
-  end
-`ifndef SYNTHESIS
-  logic [D*32-1:0] qualified_seq_reference;
-  always_ff @(posedge clk)if(!reset)begin
-    for(integer slot=0;slot<D;slot=slot+1)
-      if(valid[slot] && seq[slot*32+:32]!=qualified_seq_reference[slot*32+:32])
-        $fatal(1,"preloaded LSQ sequence differs from live qualified owner");
-    if(alloc_ready&&alloc_fire)
-      for(integer reflane=0;reflane<W;reflane=reflane+1)
-        if(alloc_valid[reflane])
-          qualified_seq_reference[alloc_id[reflane*LW+:LW]*32+:32]<=seq_base+32'(reflane);
-  end
-`endif
-
   // ---- sequential ---------------------------------------------------------
   always_ff @(posedge clk) begin
     if (reset) begin
@@ -572,7 +551,7 @@ module lsq #(
             valid[alloc_id[lane*LW +: LW]]      <= 1'b1;
             is_store[alloc_id[lane*LW +: LW]]   <= alloc_is_store[lane];
             rob[alloc_id[lane*LW +: LW]*RW +: RW] <= alloc_rob[lane*RW +: RW];
-
+            seq[alloc_id[lane*LW +: LW]*32 +: 32] <= seq_base + lane;
             addr[alloc_id[lane*LW +: LW]*32 +: 32] <= 32'b0;
             wdata[alloc_id[lane*LW +: LW]*32 +: 32] <= 32'b0;
             wstrb[alloc_id[lane*LW +: LW]*4 +: 4]   <= 4'b0;
