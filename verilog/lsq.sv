@@ -271,10 +271,23 @@ module lsq #(
             if(alloc_valid[a]&&alloc_id[a*LW+:LW]==LW'(lo)&&alloc_valid[b]&&alloc_id[b*LW+:LW]==LW'(hi))
               next_age=age_alloc_seq[a*32+:32]>=age_alloc_seq[b*32+:32];
         end
+        // Only relations involving an invalid slot may be prepared before
+        // allocation admission. Every pair of live owners retains its age.
         always_ff @(posedge clk)begin
           if(reset)age_low_newer[P]<=0;
-          else if(alloc_ready&&alloc_fire&&write_age)age_low_newer[P]<=next_age;
+          else if(write_age && (!valid[lo] || !valid[hi]))age_low_newer[P]<=next_age;
         end
+`ifndef SYNTHESIS
+        logic qualified_age;
+        always_ff @(posedge clk)begin
+          if(reset)qualified_age<=0;
+          else begin
+            if(valid[lo] && valid[hi] && age_low_newer[P]!=qualified_age)
+              $fatal(1,"speculative LSQ age update changed a live relation");
+            if(alloc_ready&&alloc_fire&&write_age)qualified_age<=next_age;
+          end
+        end
+`endif
       end
     end
   end endgenerate
