@@ -41,33 +41,6 @@ module cdb #(
   integer         r, k, idx;
   logic           found;
 
-  generate if(N==4 && R==2 && PRIORITY_ALU0)begin : gen_parallel_arbiter
-    // Exact four-source/two-lane arbitration. Each winner is computed in
-    // parallel; lane ordering and the binary phase remain the generic rules.
-    wire p0=last[0],p1=last[1];
-    wire v0=src_valid[0],v1=src_valid[1],v2=src_valid[2],v3=src_valid[3];
-    wire [3:0] grant0,grant1;
-    assign grant0[0] = (v0);
-    assign grant0[1] = (!v0 && v1 && !v2 && !v3) || (!v0 && v1 && !p0 && !p1) || (!v0 && v1 && p0 && p1) || (!v0 && v1 && !v3 && !p0);
-    assign grant0[2] = (!v0 && !v1 && v2 && !v3) || (!v0 && !v1 && v2 && !p1) || (!v0 && !v1 && v2 && p0) || (!v0 && v2 && p0 && !p1);
-    assign grant0[3] = (!v0 && !v1 && !v2 && v3) || (!v0 && !v2 && v3 && p0 && !p1) || (!v0 && v3 && !p0 && p1);
-    assign grant1[0] = 1'b0;
-    assign grant1[1] = (v0 && v1 && !v2 && !v3) || (v1 && v2 && !v3 && p0 && !p1) || (!v0 && v1 && !v2 && v3 && p0 && !p1) || (v0 && v1 && p1) || (v1 && v3 && !p0 && p1);
-    assign grant1[2] = (v0 && !v1 && v2 && !v3) || (v1 && v2 && !p0 && !p1) || (v0 && !v1 && v2 && p1) || (!v1 && v2 && v3 && !p0 && p1) || (!v0 && v1 && v2 && p0 && p1) || (v0 && !v1 && v2 && !p0) || (!v0 && v1 && v2 && !v3 && !p0);
-    assign grant1[3] = (v0 && !v1 && !v2 && v3) || (v1 && !v2 && v3 && !p0 && !p1) || (!v0 && !v1 && v2 && v3 && !p1) || (!v0 && !v1 && v2 && v3 && p0) || (v2 && v3 && p0 && !p1) || (!v0 && v1 && !v2 && v3 && p0 && p1) || (v0 && !v2 && v3 && !p1);
-    assign src_ready=grant0|grant1;
-    for(genvar lane=0;lane<2;lane=lane+1)begin : gen_lane
-      wire [3:0] win = lane==0 ? grant0 : grant1;
-      assign cdb_out[lane*CW + `CPU_CDB_VALID_OFF]=|win;
-      assign cdb_out[lane*CW + `CPU_CDB_TAG_OFF +: PW]=
-        ({PW{win[0]}}&src_tag[0*PW+:PW]) | ({PW{win[1]}}&src_tag[1*PW+:PW]) |
-        ({PW{win[2]}}&src_tag[2*PW+:PW]) | ({PW{win[3]}}&src_tag[3*PW+:PW]);
-      assign cdb_out[lane*CW + `CPU_CDB_VALUE_OFF +: 32]=
-        ({32{win[0]}}&src_value[0*32+:32]) | ({32{win[1]}}&src_value[1*32+:32]) |
-        ({32{win[2]}}&src_value[2*32+:32]) | ({32{win[3]}}&src_value[3*32+:32]);
-      assign cdb_out[lane*CW + `CPU_CDB_EXCEPTION_OFF]=|(win&src_exception);
-    end
-  end else begin : gen_scan_arbiter
   always_comb begin
     cdb_out   = '0;
     src_ready = '0;
@@ -99,8 +72,6 @@ module cdb #(
     end
     if(PRIORITY_ALU0 && R>=2)src_ready[0]=src_valid[0];
   end
-  end endgenerate
-
 
 
   generate if(HINT_OPTIONAL_SOURCE>=0 && HINT_OPTIONAL_SOURCE<N && R>=2)begin : gen_guaranteed_hint
