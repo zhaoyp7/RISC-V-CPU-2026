@@ -271,23 +271,10 @@ module lsq #(
             if(alloc_valid[a]&&alloc_id[a*LW+:LW]==LW'(lo)&&alloc_valid[b]&&alloc_id[b*LW+:LW]==LW'(hi))
               next_age=age_alloc_seq[a*32+:32]>=age_alloc_seq[b*32+:32];
         end
-        // Only relations involving an invalid slot may be prepared before
-        // allocation admission. Every pair of live owners retains its age.
         always_ff @(posedge clk)begin
           if(reset)age_low_newer[P]<=0;
-          else if(write_age && (!valid[lo] || !valid[hi]))age_low_newer[P]<=next_age;
+          else if(alloc_ready&&alloc_fire&&write_age)age_low_newer[P]<=next_age;
         end
-`ifndef SYNTHESIS
-        logic qualified_age;
-        always_ff @(posedge clk)begin
-          if(reset)qualified_age<=0;
-          else begin
-            if(valid[lo] && valid[hi] && age_low_newer[P]!=qualified_age)
-              $fatal(1,"speculative LSQ age update changed a live relation");
-            if(alloc_ready&&alloc_fire&&write_age)qualified_age<=next_age;
-          end
-        end
-`endif
       end
     end
   end endgenerate
@@ -447,6 +434,17 @@ module lsq #(
       if (valid[i_count]) count = count + 1'b1;
   end
 
+`ifndef SYNTHESIS
+  // Shadow every original write, including allocation clearing. Only data
+  // belonging to an addressed live entry can be consumed by drain/forwarding.
+  logic [D*32-1:0] qualified_wdata_reference;
+  always_ff @(posedge clk)if(!reset)
+    for(integer slot=0;slot<D;slot=slot+1)
+      if(valid[slot] && addr_known[slot] &&
+         wdata[slot*32+:32]!=qualified_wdata_reference[slot*32+:32])
+        $fatal(1,"LSQ live store data differs from qualified-clearing reference");
+`endif
+
   // ---- sequential ---------------------------------------------------------
   always_ff @(posedge clk) begin
     if (reset) begin
@@ -470,6 +468,9 @@ module lsq #(
               if(store_cdb[r*CW+`CPU_CDB_VALID_OFF] &&
                  store_cdb[r*CW+`CPU_CDB_TAG_OFF+:PW]==data_tag[k*PW+:PW])begin
                 wdata[k*32+:32] <= store_cdb[r*CW+`CPU_CDB_VALUE_OFF+:32];
+`ifndef SYNTHESIS
+                qualified_wdata_reference[k*32+:32] <= store_cdb[r*CW+`CPU_CDB_VALUE_OFF+:32];
+`endif
                 data_known[k] <= 1'b1;
               end
           end
@@ -490,6 +491,9 @@ module lsq #(
       if (fill_valid) begin
         addr[fill_id*32 +: 32]      <= fill_addr;
         wdata[fill_id*32 +: 32]     <= fill_wdata;
+`ifndef SYNTHESIS
+        qualified_wdata_reference[fill_id*32 +: 32] <= fill_wdata;
+`endif
         wstrb[fill_id*4 +: 4]       <= fill_wstrb;
         is_store[fill_id]           <= fill_is_store;
         addr_known[fill_id]         <= 1'b1;
@@ -502,6 +506,9 @@ module lsq #(
       if (prefill_valid && valid[prefill_id] && !squash_mask[prefill_id]) begin
         addr[prefill_id*32 +: 32]   <= prefill_addr;
         wdata[prefill_id*32 +: 32]  <= 32'b0;
+`ifndef SYNTHESIS
+        qualified_wdata_reference[prefill_id*32 +: 32] <= 32'b0;
+`endif
         wstrb[prefill_id*4 +: 4]    <= STORE_DATA_CAPTURE ? prefill_wstrb : 4'b0;
         data_known[prefill_id] <= STORE_DATA_CAPTURE && prefill_wstrb==0;
         data_tag[prefill_id*PW+:PW] <= prefill_data_tag;
@@ -512,6 +519,9 @@ module lsq #(
           if(store_cdb[r*CW+`CPU_CDB_VALID_OFF] &&
              store_cdb[r*CW+`CPU_CDB_TAG_OFF+:PW]==prefill_data_tag)begin
             wdata[prefill_id*32+:32] <= store_cdb[r*CW+`CPU_CDB_VALUE_OFF+:32];
+`ifndef SYNTHESIS
+            qualified_wdata_reference[prefill_id*32+:32] <= store_cdb[r*CW+`CPU_CDB_VALUE_OFF+:32];
+`endif
             data_known[prefill_id] <= 1'b1;
           end
       end
@@ -566,7 +576,10 @@ module lsq #(
             rob[alloc_id[lane*LW +: LW]*RW +: RW] <= alloc_rob[lane*RW +: RW];
             seq[alloc_id[lane*LW +: LW]*32 +: 32] <= seq_base + lane;
             addr[alloc_id[lane*LW +: LW]*32 +: 32] <= 32'b0;
-            wdata[alloc_id[lane*LW +: LW]*32 +: 32] <= 32'b0;
+            // New owner metadata invalidates its old payload until fill/prefill.
+`ifndef SYNTHESIS
+            qualified_wdata_reference[alloc_id[lane*LW +: LW]*32 +: 32] <= 32'b0;
+`endif
             wstrb[alloc_id[lane*LW +: LW]*4 +: 4]   <= 4'b0;
             addr_known[alloc_id[lane*LW +: LW]] <= 1'b0;
             data_known[alloc_id[lane*LW +: LW]] <= 1'b0;
