@@ -23,13 +23,13 @@
   "name": "frequency-datapath-seven-rounds-20261104",
   "source_commit": "9c5240c38fc7af767b9ceafed62d6d56c59042ce",
   "source_tag": "freq-lsq-byte-age-b4-trial-20261104",
-  "measurement_mode": "diagnose",
+  "measurement_mode": "opt",
   "ipc_geomean": 1.1050225312414483,
-  "fmax_mhz": 436.1158432708688,
-  "area_um2": 34264.00834600079,
+  "fmax_mhz": 458.165548098434,
+  "area_um2": 32839.01746599663,
   "diagnose_report_sha256": "6cccc8fdbc4de742e1df120c59b5f6c22a1cd4919e3879c6005bdca106751e2f",
-  "final_opt_confirmed": false,
-  "adoption_status": "七轮完成，保留第4轮；相对main同配置diagnose频率+3.194%、面积+0.233%，IPC不变。未运行opt、未合main、未推送。",
+  "final_opt_confirmed": true,
+  "adoption_status": "频率低于main，不替换已确认的main性能基线；本版独立保留，尚未合main或推送。",
   "verification_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/verification.json",
   "functional_coverage": {
     "fresh_core_configurations": [
@@ -116,7 +116,7 @@
     "area_um2": 32862.549585992245,
     "ipc_geomean": 1.1050225312414483
   },
-  "opt_policy": "No OPT authorized or run in this seven-round window.",
+  "opt_policy": "Seven-round diagnose window completed without OPT; exactly one newly authorized OPT completed afterward. No further OPT authorized.",
   "local_alu_path_analysis": [
     {
       "lane": "u_alu",
@@ -132,5 +132,20 @@
       "change_percent": -20.753025549081126,
       "scope": "exact selected-source worst complete path through ALU output; includes PRF and backend capture"
     }
-  ]
+  ],
+  "opt_checkpoint_tag": "freq-seven-rounds-best-opt-20261104",
+  "opt_report_sha256": "176274750bb0fd2809ac15122049e9de504a2fed3b48cfb6730b0337f8ca8e0e",
+  "opt_verification_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/opt-verification.json",
+  "main_opt_comparison_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/main-opt-comparison.json",
+  "verification_completed_local": "2026-11-05T00:10:33.524100+08:00",
+  "diagnose_reference": {
+    "fmax_mhz": 436.1158432708688,
+    "area_um2": 34264.00834600079
+  },
+  "critical_path": {
+    "startpoint": "_507539_/QN",
+    "endpoint": "_497977_/D",
+    "arrival_ns": 2.1229999999999998
+  },
+  "local_alu_path_analysis_mode": "diagnose; retained historical same-source complete-path analysis, not an OPT measurement"
 }
