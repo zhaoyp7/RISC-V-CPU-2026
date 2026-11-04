@@ -285,22 +285,19 @@ module lsq #(
   logic [D-1:0] query_match, query_unknown, query_full;
   logic snap_valid, snap_unknown;
   logic [D-1:0] snap_match, snap_full;
-  logic [D-1:0] query_seq_older,query_addr_equal,query_known_store,query_unknown_store;
-  logic [D-1:0] snap_seq_older,snap_addr_equal,snap_known_store,snap_unknown_store;
-  // Independent comparisons end at separate flops. Store qualification and
-  // address/age conjunction happen after the coherent snapshot edge.
-  assign snap_match=snap_seq_older & snap_addr_equal & snap_known_store;
-  assign snap_unknown=|(snap_seq_older & snap_unknown_store);
   logic [D*32-1:0] snap_seq, snap_data;
   genvar qg;
   generate
     for (qg = 0; qg < D; qg = qg + 1) begin : gen_query_compare
-      assign query_seq_older[qg]=seq[qg*32+:32]<query_seq;
-      assign query_addr_equal[qg]=addr[qg*32+2+:30]==query_addr[31:2];
-      assign query_known_store[qg]=valid[qg] && is_store[qg] && addr_known[qg];
-      assign query_unknown_store[qg]=valid[qg] && is_store[qg] && !addr_known[qg];
-      wire older_store = valid[qg] && is_store[qg] &&
-                         (seq[qg*32 +: 32] < query_seq);
+      wire age_older;
+      (* keep_hierarchy = "yes" *) lsq_age_compare32 u_age_compare(
+        .a(seq[qg*32+:32]),.b(query_seq),.older(age_older));
+      wire older_store=valid[qg] && is_store[qg] && age_older;
+`ifndef SYNTHESIS
+      always_ff @(posedge clk)if(!reset && valid[qg] && query_valid && query_ready)
+        if(age_older!=(seq[qg*32+:32]<query_seq))
+          $fatal(1,"segmented age compare differs from unsigned reference");
+`endif
       assign query_unknown[qg] = older_store && !addr_known[qg];
       assign query_match[qg] = older_store && addr_known[qg] &&
                                (addr[qg*32+2 +: 30] == query_addr[31:2]);
@@ -314,8 +311,8 @@ module lsq #(
   always_ff @(posedge clk) begin
     if (reset) begin
       snap_valid <= 1'b0;
-      snap_seq_older<='0;snap_addr_equal<='0;
-      snap_known_store<='0;snap_unknown_store<='0;
+      snap_unknown <= 1'b0;
+      snap_match <= '0;
       snap_full <= '0;
     end else begin
       // Payload may be sampled whenever the snapshot slot can be replaced.
@@ -324,10 +321,8 @@ module lsq #(
         if(PAIRWISE_AGE)snap_age_low_newer <= age_low_newer;
         else snap_seq <= seq;
         snap_data <= wdata;
-        snap_seq_older<=query_seq_older;
-        snap_addr_equal<=query_addr_equal;
-        snap_known_store<=query_known_store;
-        snap_unknown_store<=query_unknown_store;
+        snap_unknown <= |query_unknown;
+        snap_match <= query_match;
         snap_full <= query_full;
       end
       if (query_resp_ready || query_flush)
@@ -339,24 +334,6 @@ module lsq #(
       end
     end
   end
-
-`ifndef SYNTHESIS
-  // Old snapshot equations provide a cycle-accurate ownership reference,
-  // including response stalls, flush, and slot release/reallocation.
-  logic [D-1:0] reference_snap_match;
-  logic reference_snap_unknown;
-  always_ff @(posedge clk)begin
-    if(reset)begin reference_snap_match<='0;reference_snap_unknown<=0;end
-    else begin
-      if(snap_valid && (snap_match!=reference_snap_match || snap_unknown!=reference_snap_unknown))
-        $fatal(1,"split LSQ comparisons differ from coherent snapshot reference");
-      if(query_ready)begin
-        reference_snap_match<=query_match;
-        reference_snap_unknown<=|query_unknown;
-      end
-    end
-  end
-`endif
 
   logic any_unknown,same_found,same_full;
   logic [31:0] same_seq,same_data;
@@ -665,4 +642,18 @@ module lsq #(
       st_clear, st_alloc, st_full_cycles, st_count_sum, st_max_count);
 `endif
 
+endmodule
+
+// Unsigned lexicographic comparison; byte comparisons run concurrently.
+(* keep_hierarchy = "yes" *) module lsq_age_compare32(
+  input wire [31:0] a,b,
+  output wire older
+);
+  wire [3:0] less,equal;
+  for(genvar byte_index=0;byte_index<4;byte_index=byte_index+1)begin:gen_byte
+    assign less[byte_index]=a[byte_index*8+:8]<b[byte_index*8+:8];
+    assign equal[byte_index]=a[byte_index*8+:8]==b[byte_index*8+:8];
+  end
+  assign older=less[3] | (equal[3]&less[2]) |
+    (equal[3]&equal[2]&less[1]) | (equal[3]&equal[2]&equal[1]&less[0]);
 endmodule
