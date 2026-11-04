@@ -23,12 +23,12 @@
   "name": "frequency-result-sampling-prefix-20261104",
   "source_commit": "1073e20e7d2a25f2203deda705701d7f2d0c5f93",
   "source_tag": "freq-result-sampling-prefix-trial-20261104",
-  "measurement_mode": "diagnose",
+  "measurement_mode": "opt",
   "ipc_geomean": 1.1050225312414483,
-  "fmax_mhz": 428.2726892513593,
-  "area_um2": 34188.99424600084,
-  "final_opt_confirmed": false,
-  "adoption_status": "Separate diagnose candidate; main retains verified493.49397590361446MHz OPT. No OPT or merge in this task.",
+  "fmax_mhz": 493.2562620423892,
+  "area_um2": 32742.774885992287,
+  "final_opt_confirmed": true,
+  "adoption_status": "频率未超过main，不升级已确认频率基线；试验源码和opt结果独立保留; main unchanged",
   "verification_artifact": "build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json",
   "functional_coverage": {
     "same_source_three_profiles_19_of_19": true,
@@ -68,6 +68,18 @@
     ],
     "fresh_whole_suite_all_pass": false
   },
-  "critical_path": "alu_valid_q to LSQ query snapshot, diagnose arrival2.274ns",
-  "verification_completed_local": "2026-11-04T15:51:57.536814+08:00"
+  "critical_path": {
+    "startpoint": "_518951_/QN",
+    "endpoint": "_521986_/D",
+    "arrival_ns": 1.981
+  },
+  "verification_completed_local": "2026-11-04T15:51:57.536814+08:00",
+  "opt_checkpoint_tag": "freq-result-sampling-prefix-opt-20261104",
+  "opt_verification_artifact": "build/three_hour_20261027/freq_payload_prefix_r2_20261104/opt-verification.json",
+  "diagnose_reference": {
+    "fmax_mhz": 428.2726892513593,
+    "area_um2": 34188.99424600084
+  },
+  "opt_policy": "Exactly one explicitly authorized OPT completed; no further OPT authorized.",
+  "diagnose_critical_path": "alu_valid_q to LSQ query snapshot, diagnose arrival2.274ns"
 }
