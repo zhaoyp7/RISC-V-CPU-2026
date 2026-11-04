@@ -2,6 +2,28 @@
 
 > 本轮最新评分目标：IPC **>1.0985**、面积 **<36,000µm²**、频率至少300MHz；满足后优先提高频率（400MHz加2分、500MHz加4分）。当前最终综合口径为同源opt，diagnose保留作趋势对照。
 
+<!-- FREQ_TWO_ROUNDS_20261104_BEGIN -->
+## 2026-11-04 两轮提频（已完成）
+
+用户最新指令为连续两轮，以main 9bf7020的PRF预译码版为起点。相同高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置保持。已确认opt基线为493.494MHz／32,862.550µm²／IPC1.105023，本轮只串行diagnose。
+
+| 同配置 diagnose | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 结果数据独立采样 | 1.105023 | 425.426 | 34,198.092 |
+| 独立采样＋乘法末级分组进位 | 1.105023 | 428.273 | 34,188.994 |
+| 起点保留基线 v140 | 1.105023 | 422.617 | 34,184.402 |
+| main 9bf7020 | 1.105023 | 422.617 | 34,184.402 |
+
+结果数据独立采样：相对当轮基线频率+0.665%、面积+0.040%，IPC+0.000%。三套整核各新跑19/19，六perf周期与同源历史逐项一致；W1/W2后端专项新跑23,397项、0失败。普通／统计版一致性复用SHA匹配的同源证据；未改模块复用已有记录，没有本版新跑全套ALL PASS结论。24综合输入、23项Git非配置源码、工具／库／约束与SRAM形状均核对。[核验](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json)、[候选／基线／main对照](../build/three_hour_20261027/freq_payload_capture_r1_20261104/comparison-current-baseline-main.json)。
+
+独立采样＋乘法末级分组进位：相对当轮基线频率+0.669%、面积-0.027%，IPC+0.000%。三套整核各新跑19/19，六perf周期与同源历史逐项一致；W1/W2后端专项新跑23,397项、0失败。普通／统计版一致性复用SHA匹配的同源证据；未改模块复用已有记录，没有本版新跑全套ALL PASS结论。24综合输入、23项Git非配置源码、工具／库／约束与SRAM形状均核对。[核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json)、[候选／基线／main对照](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/comparison-current-baseline-main.json)。
+
+两轮首条diagnose路径均映射为alu_valid_q→LSQ查询快照，数据到达分别2.290／2.274ns；映射检查已核对标准单元连接的一一对应。后续优先检查访存查询资格网络。新候选未跑opt，不由diagnose外推500MHz结论。复现：[组合配置](../tools/perf_stats/profiles/frequency-result-sampling-prefix-20261104.json)。
+
+两轮均有小幅诊断收益，保留第二轮1073e20／freq-result-sampling-prefix-trial-20261104作为独立候选：428.273MHz、34,188.994µm²、IPC1.105023；相对main同配置diagnose频率+1.338%、面积+0.013%，IPC不变。最终opt尚未执行，main 9bf7020及493.494MHz／32,862.550µm²的已确认opt基线保持；本轮未合main、未推送。
+
+<!-- FREQ_TWO_ROUNDS_20261104_END -->
+
 ## 2026-10-31 最优提频候选合入 main
 
 按用户指令，将 `feat/freq-post-opt-20261030` 的 `530df7c` 快进合入本地 main，并推送 origin/main。最终生产 RTL 与已验证的 PRF 预译码源码 `e1eca9e` 完全一致；此前乘法末级分组进位等试验已回退，保留历史实验记录。
@@ -887,6 +909,8 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-10-30 | [冻结v146 IQ载入提示双路预选](../build/three_hour_20261027/freq_iq_split_load_hint_v146/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,146.042 (diag) | 416.599 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；整体频率下降1.424%，暂不采用；组合候选继续；两小时提频试验 |
 | 2026-10-30 | [冻结v147 IQ预选加乘法末级分组进位](../build/three_hour_20261027/freq_iq_mul_combined_v147/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,157.531 (diag) | 415.079 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；整核频率下降1.784%，暂不采用；两小时提频试验 |
 | 2026-10-30 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,181.631 (diag) | 418.643 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；独立IQ普通／load提示12组及IW3兼容检查通过；等待组合对照；两小时提频试验 |
+| 2026-11-04 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) / 195e5a6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,198.092 (diag) | 425.426 (diag) | 三套新跑各19/19、六perf同周期、后端专项通过；同源统计复用；保留决定见本轮记录 |
+| 2026-11-04 | [冻结 独立采样＋乘法末级分组进位](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json) / 1073e20 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,188.994 (diag) | 428.273 (diag) | 三套新跑各19/19、六perf同周期、后端专项通过；同源统计复用；保留决定见本轮记录 |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1105,6 +1129,8 @@ ALU，必须先确认 IPC 不低于 0.60。
 | v146 IQ载入提示双路预选；两小时提频 | [冻结v146 IQ载入提示双路预选](../build/three_hour_20261027/freq_iq_split_load_hint_v146/verification.json) | 1.105023 | 0.836251 | 34,146.042 | 416.599 | — | — |
 | v147 IQ预选加乘法末级分组进位；两小时提频 | [冻结v147 IQ预选加乘法末级分组进位](../build/three_hour_20261027/freq_iq_mul_combined_v147/verification.json) | 1.105023 | 0.836251 | 34,157.531 | 415.079 | — | — |
 | v150 IQ访存类型位独热选择；两小时提频 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | 1.105023 | 0.836251 | 34,181.631 | 418.643 | — | — |
+| 20261104 结果数据独立采样 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) | 1.105023 | 0.836251 | 34,198.092 | 425.426 | — | — |
+| 20261104 独立采样＋乘法末级分组进位 | [冻结 独立采样＋乘法末级分组进位](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json) | 1.105023 | 0.836251 | 34,188.994 | 428.273 | — | — |
 
 新增行的“—”表示没有对应同源 opt 数据；不复用历史 main 或其他候选的 opt。
 

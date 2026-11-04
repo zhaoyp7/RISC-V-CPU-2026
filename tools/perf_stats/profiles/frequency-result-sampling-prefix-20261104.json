@@ -1,0 +1,73 @@
+{
+  "generator": "tools/config_gen.py",
+  "generator_args": [
+    "--issue-width",
+    "2",
+    "--rob",
+    "32",
+    "--prf",
+    "64",
+    "--dcache-enable",
+    "1",
+    "--dcache-index-bits",
+    "2",
+    "--dcache-ways",
+    "2",
+    "--line-cache-enable",
+    "1",
+    "--line-cache-index-bits",
+    "9"
+  ],
+  "generated_cpu_config_sha256": "438e66e6183a721296ab13b4b384f9a5f00b90036cae9ad2652080e5559184df",
+  "default_cpu_config_modified": false,
+  "name": "frequency-result-sampling-prefix-20261104",
+  "source_commit": "1073e20e7d2a25f2203deda705701d7f2d0c5f93",
+  "source_tag": "freq-result-sampling-prefix-trial-20261104",
+  "measurement_mode": "diagnose",
+  "ipc_geomean": 1.1050225312414483,
+  "fmax_mhz": 428.2726892513593,
+  "area_um2": 34188.99424600084,
+  "final_opt_confirmed": false,
+  "adoption_status": "Separate diagnose candidate; main retains verified493.49397590361446MHz OPT. No OPT or merge in this task.",
+  "verification_artifact": "build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json",
+  "functional_coverage": {
+    "same_source_three_profiles_19_of_19": true,
+    "fresh_high_w2_19_of_19": true,
+    "fresh_backend_checks": 23397,
+    "fresh_full_product_checks": 4013072,
+    "fresh_alu_checks": 713728,
+    "fresh_w1_and_default_recheck": "complete;19/19 each",
+    "fresh_configurations": [
+      {
+        "artifact": "freq_mul_payload_clean_v152",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_prior": true,
+        "ipc_geomean": 1.1050225312414483,
+        "sim_sha256": "95f65591eab480a91259fbdd4e232e0de77837f1b51ca2e37a5ad8271babad44",
+        "same_nonconfig_sources": true
+      },
+      {
+        "artifact": "freq_clean_v152_w1",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_prior": true,
+        "ipc_geomean": 0.8362511237607829,
+        "sim_sha256": "cce87dd41c7c48a4cb05b3c4d03ef7c16e24dc8959235e906a7a8e61b479ff51",
+        "same_nonconfig_sources": true
+      },
+      {
+        "artifact": "freq_clean_v152_default_w2",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_prior": true,
+        "ipc_geomean": 0.6567251193518457,
+        "sim_sha256": "98516f3032511e4a0ed9449685a26a93757288a364f1ae256212b21c176e1c45",
+        "same_nonconfig_sources": true
+      }
+    ],
+    "fresh_whole_suite_all_pass": false
+  },
+  "critical_path": "alu_valid_q to LSQ query snapshot, diagnose arrival2.274ns",
+  "verification_completed_local": "2026-11-04T15:51:57.536814+08:00"
+}
