@@ -74,7 +74,30 @@ module cdb #(
   end
 
 
-  generate if(HINT_OPTIONAL_SOURCE>=0 && HINT_OPTIONAL_SOURCE<N && R>=2)begin : gen_guaranteed_hint
+  generate if(N==4 && R==2 && PRIORITY_ALU0 && HINT_OPTIONAL_SOURCE==2)begin : gen_local_hint_phase
+    // This encoding belongs only to the guaranteed-compute hint. The real
+    // arbiter keeps its binary rotation and exact lane ownership semantics.
+    logic [3:0] phase_q;
+    always_ff @(posedge clk)begin
+      if(reset)phase_q<=4'b0001;
+      else if(|src_valid)phase_q<={phase_q[2:0],phase_q[3]};
+    end
+    wire v0=src_valid[0],v1=src_valid[1],v3=src_valid[3];
+    assign hint_ready_mask[0]=v0;
+    assign hint_ready_mask[1]=v1 && (phase_q[2] || phase_q[3] ||
+      (phase_q[1] && !v3) || (phase_q[0] && !v0));
+    assign hint_ready_mask[2]=1'b0;
+    assign hint_ready_mask[3]=v3 && (phase_q[1] || (!v0 && (phase_q[2] || !v1)));
+`ifndef SYNTHESIS
+    wire [3:0] reference_hint;
+    cdb_compute_hint #(.N(N),.R(R),.PRIORITY_ALU0(PRIORITY_ALU0),.OPTIONAL(2)) u_reference_hint(
+      .last(last),.compute_valid({v3,v1,v0}),.hint_mask(reference_hint));
+    always_ff @(posedge clk)if(!reset)begin
+      if(phase_q!=(4'b0001<<last))$fatal(1,"local CDB hint phase ownership mismatch");
+      if(hint_ready_mask!=reference_hint)$fatal(1,"local CDB hint differs from binary reference");
+    end
+`endif
+  end else if(HINT_OPTIONAL_SOURCE>=0 && HINT_OPTIONAL_SOURCE<N && R>=2)begin : gen_guaranteed_hint
     wire [N-2:0] registered_compute_valid;
     for(genvar c=0;c<N-1;c=c+1)begin : gen_compute_input
       assign registered_compute_valid[c]=src_valid[c+(c>=HINT_OPTIONAL_SOURCE)];
