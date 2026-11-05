@@ -13,12 +13,15 @@
 | --- | ---: | ---: | ---: |
 | 第1轮：LSU选择树取消末端valid载荷门控 | 1.105023 | 499.269 | 32,797.727 |
 | 第2轮：LSU查询地址序号并行单热选择 | 1.105023 | 492.071 | 32,707.025 |
+| 第3轮：LSU载荷优化配合CDB轮转相位缩窄 | 1.105023 | 483.247 | 32,635.072 |
 | 窗口起点／保留基线 | 1.105023 | 499.512 | 32,850.973 |
 | main | 1.105023 | 493.494 | 32,862.550 |
 
 第1轮LSU选择树取消末端valid载荷门控（2459e0c）：相对当轮保留基线频率／吞吐-0.049%、面积-0.162%，IPC不变；opt耗时14.49分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-a-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_payload_a_20261105/synth/opt/all-path-origins.json)。
 
 第2轮LSU查询地址序号并行单热选择（3968f33）：相对当轮保留基线频率／吞吐-1.490%、面积-0.438%，IPC不变；opt耗时15.38分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-b-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_query_b_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_query_b_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_query_b_20261105/synth/opt/all-path-origins.json)。
+
+第3轮LSU载荷优化配合CDB轮转相位缩窄（6a71b8b）：相对当轮保留基线频率／吞吐-3.256%、面积-0.657%，IPC不变；opt耗时16.30分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组（同源复用第一轮）、CDB十三组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-phase-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_query_ab_20261105/synth/opt/all-path-origins.json)。
 
 <!-- OPT500_RESUME1301_20261105_END -->
 
@@ -1108,6 +1111,7 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-11-05 | `freq-opt500-c1-opt-20261105` / 4a1b267 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,856.076 (opt) | 490.187 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-opt500-r1301-a-opt-20261105` / 2459e0c | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,797.727 (opt) | 499.269 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-opt500-r1301-b-opt-20261105` / 3968f33 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,707.025 (opt) | 492.071 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-opt500-r1301-phase-opt-20261105` / 6a71b8b | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,635.072 (opt) | 483.247 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1341,6 +1345,7 @@ ALU，必须先确认 IPC 不低于 0.60。
 | opt500第1轮：LSQ分段比较允许整体优化 | [opt核验](../build/three_hour_20261027/freq_lsq_flat_age_c1_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,856.076 | 490.187 |
 | opt500续窗第1轮：LSU选择树取消末端valid载荷门控 | [opt核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,797.727 | 499.269 |
 | opt500续窗第2轮：LSU查询地址序号并行单热选择 | [opt核验](../build/three_hour_20261027/freq_lp_query_b_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,707.025 | 492.071 |
+| opt500续窗第3轮：LSU载荷优化配合CDB轮转相位缩窄 | [opt核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,635.072 | 483.247 |
 
 新增行的“—”表示没有对应同源 opt 数据；不复用历史 main 或其他候选的 opt。
 
