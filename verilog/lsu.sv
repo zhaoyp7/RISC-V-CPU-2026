@@ -306,15 +306,8 @@ module lsu #(
   wire candidate_unsigned = lp_raw_select_valid ? lp_unsigned[lp_select_id] : issue_mem_unsigned;
   wire candidate_illegal = lp_raw_select_valid ? lp_illegal[lp_select_id] : issue_illegal;
   wire [LW-1:0] query_id = q_valid ? q_id : candidate_id;
-  // Exclusive ownership permits parallel data selection for the LSQ query.
-  wire query_from_q = q_valid;
-  wire query_from_lp = !q_valid && lp_raw_select_valid;
-  wire query_from_issue = !q_valid && !lp_raw_select_valid;
-  wire [31:0] query_addr = (q_addr & {32{query_from_q}}) |
-      (lp_addr[lp_select_id*32 +: 32] & {32{query_from_lp}}) |
-      (issue_addr & {32{query_from_issue}});
-  wire [31:0] query_seq = (q_seq & {32{query_from_q}}) |
-      (lp_best_seq & {32{query_from_lp}}) | (issue_seq & {32{query_from_issue}});
+  wire [31:0] query_addr = q_valid ? q_addr : candidate_addr;
+  wire [31:0] query_seq = q_valid ? q_seq : candidate_seq;
   wire [PW-1:0] query_tag = q_valid ? q_tag : candidate_tag;
   wire [1:0] query_size = q_valid ? q_size : candidate_size;
   wire query_unsigned = q_valid ? q_unsigned : candidate_unsigned;
