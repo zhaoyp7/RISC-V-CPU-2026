@@ -1,0 +1,81 @@
+{
+  "generator": "tools/config_gen.py",
+  "generator_args": [
+    "--issue-width",
+    "2",
+    "--rob",
+    "32",
+    "--prf",
+    "64",
+    "--dcache-enable",
+    "1",
+    "--dcache-index-bits",
+    "2",
+    "--dcache-ways",
+    "2",
+    "--line-cache-enable",
+    "1",
+    "--line-cache-index-bits",
+    "9"
+  ],
+  "generated_cpu_config_sha256": "438e66e6183a721296ab13b4b384f9a5f00b90036cae9ad2652080e5559184df",
+  "default_cpu_config_modified": false,
+  "name": "frequency-prf-banked-opt-20261105",
+  "source_commit": "de2dd7864707bc089120bbb2a2e3517b2ffdb56d",
+  "source_tag": "freq-prf-banked-b2-trial-20261104",
+  "opt_checkpoint_tag": "freq-prf-banked-b2-opt-20261105",
+  "measurement_mode": "opt",
+  "final_opt_confirmed": true,
+  "ipc_geomean": 1.1050225312414483,
+  "fmax_mhz": 499.5121951219512,
+  "area_um2": 32850.97306599417,
+  "opt_report_sha256": "9e37efe212b27a6eb4572efd51c6aa7d152c97edc47d879845ff2297c5e3dbe2",
+  "diagnose_reference": {
+    "fmax_mhz": 423.6657012825817,
+    "area_um2": 34247.1538660007
+  },
+  "opt_verification_artifact": "build/three_hour_20261027/freq_prf_banked_read_b2_20261104/opt-verification.json",
+  "main_opt_comparison_artifact": "build/three_hour_20261027/freq_prf_banked_read_b2_20261104/main-opt-comparison.json",
+  "same_source_functional_profiles": [
+    {
+      "profile": "high_w2",
+      "artifact": "freq_prf_banked_read_b2_20261104",
+      "correctness": 19,
+      "perf_cases": 6,
+      "sim_sha256": "9ff8eeafa1bdf82e2ee388096063a3aecd756a26f4208cfc7037fbbd0d08c2a3",
+      "cycles_identical_to_reference": true,
+      "same_nonconfiguration_sources": true
+    }
+  ],
+  "functional_results_reused": true,
+  "new_whole_suite_all_pass": false,
+  "new_statistics": false,
+  "changed_module_evidence": {
+    "booth-unit-results.json": {
+      "artifact": "freq_mul_sparse_prefix_b1_20261104",
+      "source_sha256": "15a2dd0495478b5ca22f2cbb49256653501fdf5effc8aa65fc4ab9562feeadeb",
+      "groups": 3,
+      "same_source_reuse": true
+    },
+    "prf-unit-results.json": {
+      "artifact": "freq_prf_banked_read_b2_20261104",
+      "source_sha256": "3080ac537fd0f22c4a6a88795500de7d7bf9699aaa510d1035a448b8970f1e6a",
+      "groups": 3,
+      "same_source_reuse": false
+    },
+    "prf-masked-unit-results.json": {
+      "artifact": "freq_prf_banked_read_b2_20261104",
+      "source_sha256": "3080ac537fd0f22c4a6a88795500de7d7bf9699aaa510d1035a448b8970f1e6a",
+      "groups": 3,
+      "same_source_reuse": false
+    }
+  },
+  "critical_path": {
+    "startpoint": "_510945_/QN",
+    "endpoint": "_501509_/D",
+    "arrival_ns": 1.9409999999999998
+  },
+  "main_unchanged": true,
+  "source_workspace_unchanged": true,
+  "adoption_status": "独立opt候选；尚未合main或推送。频率超过main，保留为后续优化基线候选。"
+}

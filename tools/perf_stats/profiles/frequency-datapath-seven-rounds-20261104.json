@@ -1,0 +1,151 @@
+{
+  "generator": "tools/config_gen.py",
+  "generator_args": [
+    "--issue-width",
+    "2",
+    "--rob",
+    "32",
+    "--prf",
+    "64",
+    "--dcache-enable",
+    "1",
+    "--dcache-index-bits",
+    "2",
+    "--dcache-ways",
+    "2",
+    "--line-cache-enable",
+    "1",
+    "--line-cache-index-bits",
+    "9"
+  ],
+  "generated_cpu_config_sha256": "438e66e6183a721296ab13b4b384f9a5f00b90036cae9ad2652080e5559184df",
+  "default_cpu_config_modified": false,
+  "name": "frequency-datapath-seven-rounds-20261104",
+  "source_commit": "9c5240c38fc7af767b9ceafed62d6d56c59042ce",
+  "source_tag": "freq-lsq-byte-age-b4-trial-20261104",
+  "measurement_mode": "opt",
+  "ipc_geomean": 1.1050225312414483,
+  "fmax_mhz": 458.165548098434,
+  "area_um2": 32839.01746599663,
+  "diagnose_report_sha256": "6cccc8fdbc4de742e1df120c59b5f6c22a1cd4919e3879c6005bdca106751e2f",
+  "final_opt_confirmed": true,
+  "adoption_status": "频率低于main，不替换已确认的main性能基线；本版独立保留，尚未合main或推送。",
+  "verification_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/verification.json",
+  "functional_coverage": {
+    "fresh_core_configurations": [
+      {
+        "profile": "high_w2",
+        "artifact": "freq_lsq_parallel_age_b4_20261104",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_reference": true,
+        "ipc_geomean": 1.1050225312414483,
+        "sim_sha256": "f9577cb8e84bfd80a12698f3ded4eac9e38fb81d3ed03a42e2514904358c4cb7",
+        "same_nonconfiguration_sources": true,
+        "actual_prf_words": 64,
+        "actual_cache_lines": 512,
+        "reference": "freq_prf_registered_decode_v140"
+      },
+      {
+        "profile": "high_w1",
+        "artifact": "freq_lsq_parallel_age_b4_20261104_w1",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_reference": true,
+        "ipc_geomean": 0.8362511237607829,
+        "sim_sha256": "e2d08e27ddb099b89fab4a19ea691972245038e38584a1bbd422819a7327c313",
+        "same_nonconfiguration_sources": true,
+        "actual_prf_words": 64,
+        "actual_cache_lines": 512,
+        "reference": "freq_clean_v152_w1"
+      },
+      {
+        "profile": "default_w2",
+        "artifact": "freq_lsq_parallel_age_b4_20261104_default",
+        "correctness": 19,
+        "perf_cases": 6,
+        "cycles_identical_to_reference": true,
+        "ipc_geomean": 0.6567251193518457,
+        "sim_sha256": "ca7a44f77b77c9cec11540fb11ab180aeb1bc18bf752a82beb4275739930b792",
+        "same_nonconfiguration_sources": true,
+        "actual_prf_words": 48,
+        "actual_cache_lines": 0,
+        "reference": "freq_clean_v152_default_w2"
+      }
+    ],
+    "fresh_backend_checks": 23397,
+    "changed_module_evidence": {
+      "booth-unit-results.json": {
+        "artifact": "freq_mul_sparse_prefix_b1_20261104",
+        "source_sha256": "15a2dd0495478b5ca22f2cbb49256653501fdf5effc8aa65fc4ab9562feeadeb",
+        "groups": 3,
+        "same_source_reuse": true
+      },
+      "prf-unit-results.json": {
+        "artifact": "freq_prf_banked_read_b2_20261104",
+        "source_sha256": "3080ac537fd0f22c4a6a88795500de7d7bf9699aaa510d1035a448b8970f1e6a",
+        "groups": 3,
+        "same_source_reuse": true
+      },
+      "prf-masked-unit-results.json": {
+        "artifact": "freq_prf_banked_read_b2_20261104",
+        "source_sha256": "3080ac537fd0f22c4a6a88795500de7d7bf9699aaa510d1035a448b8970f1e6a",
+        "groups": 3,
+        "same_source_reuse": true
+      },
+      "lsq-unit-results.json": {
+        "artifact": "freq_lsq_parallel_age_b4_20261104",
+        "source_sha256": "ff36814ebf759591f8ededccdc9b0cc429b71bbeccf0c091a2da6bc7eec251d7",
+        "groups": 7,
+        "same_source_reuse": false
+      }
+    },
+    "age_compare_primitive": {
+      "checks": 3000356,
+      "source_sha256": "bbd02fed8f6882f76d6e6a29bc79a9b63e5732b6b44a8864f5ad85aa5a35c82e",
+      "testbench_sha256": "d08cbc687de1a233186571009d4e0b416da7213e4a737c8e09c04eb1c62a3043",
+      "same_module_body_verified": true,
+      "same_source_reuse": true
+    },
+    "new_whole_suite_all_pass": false,
+    "new_statistics": false
+  },
+  "confirmed_main_opt_reference": {
+    "source_commit": "9bf70203d89ba0904c88a72753a349cff13a2dbf",
+    "fmax_mhz": 493.49397590361446,
+    "area_um2": 32862.549585992245,
+    "ipc_geomean": 1.1050225312414483
+  },
+  "opt_policy": "Seven-round diagnose window completed without OPT; exactly one newly authorized OPT completed afterward. No further OPT authorized.",
+  "local_alu_path_analysis": [
+    {
+      "lane": "u_alu",
+      "main_arrival_ns": 2.217,
+      "candidate_arrival_ns": 1.6709999999999998,
+      "change_percent": -24.627875507442496,
+      "scope": "exact selected-source worst complete path through ALU output; includes PRF and backend capture"
+    },
+    {
+      "lane": "u_alu1",
+      "main_arrival_ns": 2.231,
+      "candidate_arrival_ns": 1.768,
+      "change_percent": -20.753025549081126,
+      "scope": "exact selected-source worst complete path through ALU output; includes PRF and backend capture"
+    }
+  ],
+  "opt_checkpoint_tag": "freq-seven-rounds-best-opt-20261104",
+  "opt_report_sha256": "176274750bb0fd2809ac15122049e9de504a2fed3b48cfb6730b0337f8ca8e0e",
+  "opt_verification_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/opt-verification.json",
+  "main_opt_comparison_artifact": "build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/main-opt-comparison.json",
+  "verification_completed_local": "2026-11-05T00:10:33.524100+08:00",
+  "diagnose_reference": {
+    "fmax_mhz": 436.1158432708688,
+    "area_um2": 34264.00834600079
+  },
+  "critical_path": {
+    "startpoint": "_507539_/QN",
+    "endpoint": "_497977_/D",
+    "arrival_ns": 2.1229999999999998
+  },
+  "local_alu_path_analysis_mode": "diagnose; retained historical same-source complete-path analysis, not an OPT measurement"
+}

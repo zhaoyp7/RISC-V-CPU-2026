@@ -170,5 +170,35 @@ module mul_booth_wallace (
     assign tree[level+1][OUTPUTS*64+:(ROWS-OUTPUTS)*64]='0;
   end
   // Modulo-2^64 arithmetic gives the full signed/unsigned 32x32 bit pattern.
-  assign product=tree[LEVELS][0+:64]+tree[LEVELS][64+:64];
+  // Sixteen four-bit groups compute carry generate/propagate in parallel.
+  // Prefix levels combine groups at distances 1,2,4,8, avoiding a serial
+  // carry dependency across all sixteen groups after Wallace compression.
+  wire [63:0] final_a=tree[LEVELS][0+:64];
+  wire [63:0] final_b=tree[LEVELS][64+:64];
+  wire [63:0] bit_p=final_a^final_b,bit_g=final_a&final_b;
+  wire [15:0] group_p[0:4],group_g[0:4];
+  for(genvar group=0;group<16;group=group+1)begin:gen_group_carry
+    wire [3:0] p=bit_p[group*4+:4],g=bit_g[group*4+:4];
+    assign group_p[0][group]=&p;
+    assign group_g[0][group]=g[3] | (p[3]&g[2]) | (p[3]&p[2]&g[1]) |
+      (p[3]&p[2]&p[1]&g[0]);
+  end
+  for(genvar level=0;level<4;level=level+1)begin:gen_group_prefix
+    for(genvar group=0;group<16;group=group+1)begin:gen_group
+      if(group>=(1<<level))begin:gen_combine
+        assign group_g[level+1][group]=group_g[level][group] |
+          (group_p[level][group]&group_g[level][group-(1<<level)]);
+        assign group_p[level+1][group]=group_p[level][group]&group_p[level][group-(1<<level)];
+      end else begin:gen_copy
+        assign group_g[level+1][group]=group_g[level][group];
+        assign group_p[level+1][group]=group_p[level][group];
+      end
+    end
+  end
+  for(genvar group=0;group<16;group=group+1)begin:gen_local_sum
+    wire carry_in;
+    if(group==0)assign carry_in=1'b0;
+    else assign carry_in=group_g[4][group-1];
+    assign product[group*4+:4]=final_a[group*4+:4]+final_b[group*4+:4]+carry_in;
+  end
 endmodule

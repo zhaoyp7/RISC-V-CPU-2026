@@ -43,10 +43,37 @@ module prf #(
     for(genvar row=1;row<PRF;row=row+1)begin:gen_read_decode
       assign select[row]=PREDECODED_READS[port] ? rselect[port*PRF+row] : raddr[port*PW+:PW]==PW'(row);
     end
-    always_comb begin
-      rdata[port*32+:32]=0;
-      for(integer row=1;row<PRF;row=row+1)
-        rdata[port*32+:32]=rdata[port*32+:32] | (regs[row] & {32{select[row]}});
+    if(PREDECODED_READS[port])begin:gen_banked_read
+      localparam integer BANKS=(PRF+7)/8;
+      wire [BANKS*32-1:0] bank_data;
+      for(genvar bank=0;bank<BANKS;bank=bank+1)begin:gen_bank
+        wire [8*32-1:0] values;
+        wire [7:0] enables;
+        for(genvar word=0;word<8;word=word+1)begin:gen_word
+          localparam integer ROW=bank*8+word;
+          if(ROW>0 && ROW<PRF)begin:gen_present
+            assign values[word*32+:32]=regs[ROW];
+            assign enables[word]=select[ROW];
+          end else begin:gen_zero
+            assign values[word*32+:32]=32'b0;
+            assign enables[word]=1'b0;
+          end
+        end
+        // Keep local selection within a bank before the final bank reduction.
+        (* keep_hierarchy = "yes" *) prf_read_bank u_read(
+          .values(values),.enables(enables),.data(bank_data[bank*32+:32]));
+      end
+      always_comb begin
+        rdata[port*32+:32]=0;
+        for(integer bank=0;bank<BANKS;bank=bank+1)
+          rdata[port*32+:32]=rdata[port*32+:32]|bank_data[bank*32+:32];
+      end
+    end else begin:gen_binary_read
+      always_comb begin
+        rdata[port*32+:32]=0;
+        for(integer row=1;row<PRF;row=row+1)
+          rdata[port*32+:32]=rdata[port*32+:32] | (regs[row] & {32{select[row]}});
+      end
     end
   end
 
@@ -75,4 +102,18 @@ module prf #(
     end
   end
 
+endmodule
+
+// Combinational eight-row read bank. Register storage and write arbitration
+// remain in prf; no additional read cycle or forwarding path is introduced.
+(* keep_hierarchy = "yes" *) module prf_read_bank (
+  input wire [8*32-1:0] values,
+  input wire [7:0] enables,
+  output logic [31:0] data
+);
+  always_comb begin
+    data=0;
+    for(integer word=0;word<8;word=word+1)
+      data=data|(values[word*32+:32]&{32{enables[word]}});
+  end
 endmodule

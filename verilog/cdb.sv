@@ -36,7 +36,12 @@ module cdb #(
   localparam integer CW = `CPU_CDB_W;
 
   logic [3:0]     last;
-  assign arbitration_phase=last;
+  wire [3:0] hint_last;
+  // Give early-ready consumers their own same-cycle phase state. The main
+  // phase continues to drive result arbitration and its wide data selectors.
+  cdb_hint_phase_counter #(.N(N)) u_hint_phase(
+    .clk(clk),.reset(reset),.step(|src_valid),.phase(hint_last));
+  assign arbitration_phase=hint_last;
   logic [N-1:0]   chosen;
   integer         r, k, idx;
   logic           found;
@@ -80,7 +85,7 @@ module cdb #(
       assign registered_compute_valid[c]=src_valid[c+(c>=HINT_OPTIONAL_SOURCE)];
     end
     (* keep_hierarchy = "yes" *) cdb_compute_hint #(.N(N),.R(R),.PRIORITY_ALU0(PRIORITY_ALU0),.OPTIONAL(HINT_OPTIONAL_SOURCE)) u_hint(
-      .last(last),.compute_valid(registered_compute_valid),.hint_mask(hint_ready_mask));
+      .last(hint_last),.compute_valid(registered_compute_valid),.hint_mask(hint_ready_mask));
   end else begin : gen_no_guaranteed_hint
     assign hint_ready_mask='0;
   end endgenerate
@@ -91,6 +96,21 @@ module cdb #(
       last <= (last == N-1) ? 4'b0 : last + 4'b1;
   end
 
+`ifndef SYNTHESIS
+  always_ff @(posedge clk)if(!reset && hint_last!==last)
+    $fatal(1,"dedicated hint phase differs from result arbitration phase");
+`endif
+
+endmodule
+
+// The hierarchy keeps this state separate from the arbitration counter.
+(* keep_hierarchy = "yes" *) module cdb_hint_phase_counter #(
+  parameter integer N=4
+)(input logic clk,reset,step,output logic [3:0] phase);
+  always_ff @(posedge clk)begin
+    if(reset)phase<=0;
+    else if(step)phase<=(phase==N-1)?0:phase+1;
+  end
 endmodule
 
 // Only registered compute status and registered arbitration phase enter this

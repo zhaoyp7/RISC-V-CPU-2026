@@ -2,6 +2,261 @@
 
 > 本轮最新评分目标：IPC **>1.0985**、面积 **<36,000µm²**、频率至少300MHz；满足后优先提高频率（400MHz加2分、500MHz加4分）。当前最终综合口径为同源opt，diagnose保留作趋势对照。
 
+> **2026-11-05 起的持续工作规则：** 每轮优化通过必要功能测试后运行一次 **opt**，以同配置opt频率、面积配合同源IPC判断是否保留，无需逐轮另行询问opt授权。diagnose仅在定位瓶颈时按需使用。所有综合严格串行；每轮综合结束后列出当前候选／保留基线／main的同配置同模式对照，并更新本文件的完整核心及频率表。此规则覆盖此前“opt需单独授权”和“仅diagnose筛选”的后续工作约定；下文历史窗口记录保持原样。
+
+> **调度更新：** 改动模块专项、六项perf及三套配置各至少13项基础整核用例通过并核验同源后，可让一次串行opt与剩余长回归并行。最终采纳PPA仍须三套整核各19/19及完整同源核验全部通过；回归失败即取消该候选综合。此安排不增加综合并发数。
+
+<!-- FREQ_QUERY_FOUR_20261105_BEGIN -->
+## 2026-11-05 新四轮查询路径提频（opt严格超过500MHz，停止优化）
+
+用户从2026-11-05T15:42:34.218652+08:00起授权四轮；从499.512MHz候选de2dd78出发，以opt严格超过500MHz为提前停止条件。本批没有两小时时限。每轮必要功能验证后运行opt，全部综合串行；高配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史，默认配置保持。
+
+| 同配置 opt | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 第1轮：LSU地址随最老选择树传递 | 1.105023 | 498.297 | 32,671.814 |
+| 第2轮：LSQ按查询槽位读取缓存年龄关系 | 1.105023 | 484.619 | 32,850.346 |
+| 第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | 1.105023 | 487.387 | 32,839.134 |
+| 第4轮：最优基线单独加入CDB提示相位复制 | 1.105023 | 510.214 | 32,602.282 |
+| 起点基线 | 1.105023 | 499.512 | 32,850.973 |
+| 当前保留最优 | 1.105023 | 510.214 | 32,602.282 |
+| main | 1.105023 | 493.494 | 32,862.550 |
+
+第1轮LSU地址随最老选择树传递，源码`f13ee70`，结果标签`freq-query-four-r1-opt-20261105`。相对当轮保留基线，频率／吞吐-0.243%，面积-0.545%，IPC+0.000%；opt耗时14.37分钟。新跑高W2／高W1／默认W2各19/19、各六perf同周期；LSU四档、LSQ七组及后端W1/W2共23,397项通过。未改ALU／PRF复用SHA匹配专项；没有本轮全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、同工具／约束与SRAM形状均核验。
+[opt核验](../build/three_hour_20261027/freq_lp_address_tree_r1_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_address_tree_r1_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_lp_address_tree_r1_20261105/synth/opt/all-path-origins.json)。
+
+第2轮LSQ按查询槽位读取缓存年龄关系，源码`ee1fdba`，结果标签`freq-query-four-r2-opt-20261105`。相对当轮保留基线，频率／吞吐-2.982%，面积-0.002%，IPC+0.000%；opt耗时13.20分钟。新跑高W2／高W1／默认W2各19/19、各六perf同周期；LSU四档、LSQ七组及后端W1/W2共23,397项通过。未改ALU／PRF复用SHA匹配专项；没有本轮全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、同工具／约束与SRAM形状均核验。
+[opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/synth/opt/all-path-origins.json)。
+
+本轮另有年龄查询独立参考四组，共1,241,971项，零失败；覆盖双路分配、完整32位边界／回绕、相等序号、未知地址、部分写、快照停顿／flush及squash后槽位复用。三个新增／适配测试输入亦与Git源码核验。
+
+第3轮缓存年龄查询配合CDB提示专用相位寄存器，源码`74abb00`，结果标签`freq-query-four-r3-opt-20261105`。相对当轮保留基线，频率／吞吐-2.427%，面积-0.036%，IPC+0.000%；opt耗时16.83分钟。新跑高W2／高W1／默认W2各19/19、各六perf同周期；LSU四档、LSQ七组复用已核验同源结果；后端W1/W2共23,397项新跑通过。CDB十三组专项新跑通过。未改ALU／PRF复用SHA匹配专项；没有本轮全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、同工具／约束与SRAM形状均核验。
+[opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/synth/opt/all-path-origins.json)。
+
+本轮另有年龄查询独立参考四组（复用已核验同源结果），共1,241,971项，零失败；覆盖双路分配、完整32位边界／回绕、相等序号、未知地址、部分写、快照停顿／flush及squash后槽位复用。三个新增／适配测试输入亦与Git源码核验。
+
+第4轮最优基线单独加入CDB提示相位复制，源码`0c9c1b6`，结果标签`freq-query-four-r4-opt-20261105`。相对当轮保留基线，频率／吞吐+2.143%，面积-0.757%，IPC+0.000%；opt耗时17.32分钟。新跑高W2／高W1／默认W2各19/19、各六perf同周期；LSQ七组复用已核验同源结果；LSU四档及后端W1/W2共23,397项新跑通过。CDB十三组专项复用已核验同源结果。未改ALU／PRF复用SHA匹配专项；没有本轮全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、同工具／约束与SRAM形状均核验。
+[opt核验](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/synth/opt/all-path-origins.json)。
+
+本批已完成4轮opt，最终保留源码`0c9c1b6`：**510.214250MHz／32,602.282µm²／IPC1.105023**。生产RTL已核对为该实测源码；默认配置、官方流程、main和受保护阅读指南保持。已严格超过500MHz，按要求停止新增优化与综合。结果源码标签与试验均保留；本次未合main、未推送。执行记录：16:42:30至20:40:15存在原因未确认的执行／观察空档；恢复时第三、四轮pi日志尚未推进，此段不计为有效优化时长。之后已继续完成剩余工作。
+
+<!-- FREQ_QUERY_FOUR_20261105_END -->
+
+<!-- OPT500_RESUME1301_20261105_BEGIN -->
+## 2026-11-05 续开两小时提频：opt超过500即停（已结束）
+
+用户授权窗口2026-11-05T13:01:17+08:00至2026-11-05T15:01:17+08:00；每轮必要功能验证后只跑opt，所有综合串行。起点为de2dd78：499.512MHz／32,850.973µm²／IPC1.105023；当前main仍9bf7020：493.494MHz／32,862.550µm²。高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。
+
+| 同配置 opt | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 第1轮：LSU选择树取消末端valid载荷门控 | 1.105023 | 499.269 | 32,797.727 |
+| 第2轮：LSU查询地址序号并行单热选择 | 1.105023 | 492.071 | 32,707.025 |
+| 第3轮：LSU载荷优化配合CDB轮转相位缩窄 | 1.105023 | 483.247 | 32,635.072 |
+| 第4轮：CDB相位反相存储配合LSU载荷优化 | 1.105023 | 472.979 | 32,898.577 |
+| 窗口起点／保留基线 | 1.105023 | 499.512 | 32,850.973 |
+| main | 1.105023 | 493.494 | 32,862.550 |
+
+第1轮LSU选择树取消末端valid载荷门控（2459e0c）：相对当轮保留基线频率／吞吐-0.049%、面积-0.162%，IPC不变；opt耗时14.49分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-a-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_payload_a_20261105/synth/opt/all-path-origins.json)。
+
+第2轮LSU查询地址序号并行单热选择（3968f33）：相对当轮保留基线频率／吞吐-1.490%、面积-0.438%，IPC不变；opt耗时15.38分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-b-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_query_b_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_query_b_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_query_b_20261105/synth/opt/all-path-origins.json)。
+
+第3轮LSU载荷优化配合CDB轮转相位缩窄（6a71b8b）：相对当轮保留基线频率／吞吐-3.256%、面积-0.657%，IPC不变；opt耗时16.30分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组（同源复用第一轮）、CDB十三组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-phase-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lp_query_ab_20261105/synth/opt/all-path-origins.json)。
+
+第4轮CDB相位反相存储配合LSU载荷优化（b5d1d68）：相对当轮保留基线频率／吞吐-5.312%、面积+0.145%，IPC不变；opt耗时15.30分钟。三套配置新跑各19/19、各六perf同周期；LSU四档、LSQ七组（同源复用第一轮）、CDB十三组及W1/W2后端23,397项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-r1301-inverse-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_cdb_phase_inverse_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_cdb_phase_inverse_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_cdb_phase_inverse_20261105/synth/opt/all-path-origins.json)。
+
+本次新授权窗口已结束，保留已测opt最优候选；main未合并、未推送。
+
+最终保留源码`de2dd78`：opt **499.512195MHz**、面积**32,850.973µm²**、IPC**1.105023**。生产RTL已核对为该实测源码；默认配置、官方流程和main保持。两小时窗口及另行授权的第四轮补测均已结束，尚未达到opt严格超过500MHz；保留窗口起点最优候选。
+
+第四轮最初在15:01:17按两小时窗口截止中止。用户随后单独授权补完；校验原脚本、24输入、库和已完成映射产物SHA后，通过官方make synth MODE=opt复用两段Yosys结果，重新完成OpenSTA与报告生成，于15:06:46完成。补跑耗时62.50秒；两段有效执行合计15.30分钟，不含等待授权时间。原中断记录及缓存核验证据保留于build/freq_opt500_round4_finish_20261105；不是重新执行完整Yosys综合。第四轮完整PPA已加入本节、完整核心及频率表，频率下降，不采用。
+
+<!-- OPT500_RESUME1301_20261105_END -->
+
+<!-- OPT500_WINDOW_20261105_BEGIN -->
+## 2026-11-05 两小时提频：opt超过500即停（已结束）
+
+用户授权窗口2026-11-05T09:38:47+08:00至2026-11-05T11:38:47+08:00；每轮必要功能验证后只跑opt，所有综合串行。起点为de2dd78：499.512MHz／32,850.973µm²／IPC1.105023；当前main仍9bf7020：493.494MHz／32,862.550µm²。高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。
+
+| 同配置 opt | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 第1轮：LSQ分段比较允许整体优化 | 1.105023 | 490.187 | 32,856.076 |
+| 窗口起点／保留基线 | 1.105023 | 499.512 | 32,850.973 |
+| main | 1.105023 | 493.494 | 32,862.550 |
+
+第1轮LSQ分段比较允许整体优化（4a1b267）：相对当轮保留基线频率／吞吐-1.867%、面积+0.016%，IPC不变；opt耗时17.17分钟。三套配置新跑各19/19、各六perf同周期；LSQ七组、W1/W2后端23,397项及年龄比较3,000,356项通过；未改ALU／PRF模块复用SHA匹配专项，没有本轮新跑全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、工具／时序／ABC约束及SRAM形状均核验，main与历史opt报告保持。标签`freq-opt500-c1-opt-20261105`。[opt核验](../build/three_hour_20261027/freq_lsq_flat_age_c1_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_lsq_flat_age_c1_20261105/functional-verification.json)、[路径映射](../build/three_hour_20261027/freq_lsq_flat_age_c1_20261105/synth/opt/all-path-origins.json)。
+
+本轮低于499.512MHz保留基线，不采用；生产RTL已恢复至de2dd78同源版本，默认配置不变。原定窗口11:38结束，未达到opt严格超过500MHz的目标。main未合并、未推送。
+
+执行记录：本轮opt于10:05完成；10:00至12:06之间存在未确认原因的观察／迭代空档，期间后台测试和本轮综合已自行完成，但没有继续下一轮，不能计作连续工作时长。原窗口已结束，续工作时段另行确认。
+
+<!-- OPT500_WINDOW_20261105_END -->
+
+<!-- OPT_ABLATION_TWO_20261105_BEGIN -->
+## 2026-11-05 乘法／PRF两版独立 opt 补测（已完成）
+
+用户授权补测七轮窗口中的第1、2轮；两次opt串行，使用各自冻结源码及同一高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史。此次仅测量，不修改生产RTL、默认配置或main。
+
+| 同配置 opt | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 仅乘法末级并行前缀 | 1.105023 | 492.544 | 32,923.669 |
+| 乘法前缀＋PRF读口分组 | 1.105023 | 499.512 | 32,850.973 |
+| 第4轮：再加LSQ分段比较 | 1.105023 | 458.166 | 32,839.017 |
+| main 9bf7020 | 1.105023 | 493.494 | 32,862.550 |
+
+仅乘法末级并行前缀（4513db0）：相对main同配置opt，频率／吞吐-0.192%、面积+0.186%，IPC不变；相对同源diagnose频率+16.546%。耗时15.03分钟。24冻结输入、23项Git源码、9库、工具／时序／ABC约束、SRAM形状及数量均核验，原diagnose和main opt报告SHA不变；复用同源高W2／高W1／默认W2三套各19/19及各六perf，W1/W2后端23,397项及改动模块专项通过。本次未新跑全套ALL PASS或统计版。结果标签`freq-sparse-prefix-b1-opt-20261105`。[同源核验](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/opt-verification.json)、[main对照](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/main-opt-comparison.json)、[关键路径映射](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/synth/opt/all-path-origins.json)。
+
+乘法前缀＋PRF读口分组（de2dd78）：相对main同配置opt，频率／吞吐+1.220%、面积-0.035%，IPC不变；相对同源diagnose频率+17.902%。耗时13.51分钟。24冻结输入、23项Git源码、9库、工具／时序／ABC约束、SRAM形状及数量均核验，原diagnose和main opt报告SHA不变；复用同源高W2整核19/19及六perf，普通PRF与预译码读口六组专项，W1/W2后端23,397项及改动模块专项通过。本次未新跑全套ALL PASS或统计版。结果标签`freq-prf-banked-b2-opt-20261105`。[同源核验](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/opt-verification.json)、[main对照](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/main-opt-comparison.json)、[关键路径映射](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/synth/opt/all-path-origins.json)。
+
+逐项组合的opt实测：加入PRF分组后，相对仅乘法版频率+1.415%、面积-0.221%；再加入LSQ分段比较，频率-8.277%。这些是各组合在同流程下的净变化，不能据此把全部差值归到某个门电路。
+
+两版首条opt路径均已定位为LSU寄存块→LSQ查询快照寄存块，数据到达分别1.970／1.941ns；第4轮同类路径为2.123ns。LSQ分段比较及其保层次边界是后续主要排查对象，PRF分组在本组合中有正收益。尚未独立拆分LSQ算法与keep_hierarchy属性各自的影响。
+
+当前opt最优候选为`de2dd78`／`freq-prf-banked-b2-opt-20261105`：499.512MHz、32,850.973µm²、IPC1.105023；比main提频+1.220%，面积-0.035%。距离500MHz尚差0.488MHz，未达到500MHz。保留为独立性能候选，本次未切换生产RTL。
+
+已完成结果与当前main／第4轮opt同配置对照；未合main、未推送。两次补测结束，后台综合已结束。
+
+<!-- OPT_ABLATION_TWO_20261105_END -->
+
+<!-- FREQ_SEVEN_OPT_20261104_BEGIN -->
+## 2026-11-05 七轮最优候选单次 opt（已完成）
+
+七轮diagnose结束后，用户新授权一次opt；源码 `9c5240c` / `freq-lsq-byte-age-b4-trial-20261104`，结果标签 `freq-seven-rounds-best-opt-20261104`。保留乘法末级稀疏并行前缀、PRF预译码读口分组及LSQ年龄分段并行比较。高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。
+
+| 同配置对照 | IPC | 频率 MHz | 面积 µm² | IPC×频率 |
+| --- | ---: | ---: | ---: | ---: |
+| 本轮候选 opt | 1.105023 | 458.166 | 32,839.017 | 506.283 |
+| 当前main 9bf7020 opt | 1.105023 | 493.494 | 32,862.550 | 545.322 |
+| 同源候选 diagnose | 1.105023 | 436.116 | 34,264.008 | 481.918 |
+
+相对main同配置opt：频率／吞吐 **-7.159%**、面积 **-0.072%**，IPC不变。相对同源diagnose：频率 **+5.056%**、面积 **-4.159%**。最终以opt实测为准。
+
+一次opt执行耗时 **13.34分钟**；24冻结输入、23项Git与工作区非配置源码、9库、工具／时序／ABC约束、SRAM形状及数量均核对，原diagnose及main opt报告SHA不变。复用七轮窗口内已完成的同源三套配置各19/19和各六项perf同周期结果，后端W1/W2专项23,397项、改动模块专项及3,000,356项年龄比较检查通过。本次只综合，没有新跑全套ALL PASS或统计版结论。
+
+IPC>1.0985、面积<36,000µm²、频率≥300MHz：**通过**。频率低于main，不替换已确认的main性能基线；本版独立保留，尚未合main或推送。
+首条opt路径 `_507539_/QN` → `_497977_/D`，数据到达 **2.123ns**。已定位为LSU寄存块→LSQ查询快照寄存块，尚未细化起点具体字段；同模式main首条为PRF预译码寄存块→后端寄存块。当前只确认关键路径发生变化，未独立量化三个改动各自对opt的贡献。[标准单元连接与寄存器映射](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/synth/opt/all-path-origins.json)。
+
+证据：[opt同源核验](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/opt-verification.json)、[main同模式对照](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/main-opt-comparison.json)、[功能验证范围](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/verification.json)、[复现配置](../tools/perf_stats/profiles/frequency-datapath-seven-rounds-20261104.json)。
+
+<!-- FREQ_SEVEN_OPT_20261104_END -->
+
+<!-- FREQ_DATAPATH_THREE_20261104_BEGIN -->
+## 2026-11-04 第二组七轮提频（已完成）
+
+起点为main 9bf7020：同配置diagnose422.617MHz／34,184.402µm²，opt493.494MHz／32,862.550µm²。高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。本窗口只串行diagnose，opt未授权。
+
+| 同配置 diagnose | IPC | MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 乘法末级稀疏并行前缀 | 1.105023 | 422.617 | 34,183.323 |
+| PRF预译码读口分组 | 1.105023 | 423.666 | 34,247.154 |
+| LSQ查询比较分别寄存 | 1.105023 | 419.328 | 34,277.101 |
+| LSQ年龄分段并行比较 | 1.105023 | 436.116 | 34,264.008 |
+| LSQ空闲槽年龄关系预更新 | 1.105023 | 430.976 | 34,298.563 |
+| LSQ省去无效载荷清零 | 1.105023 | 427.736 | 34,292.294 |
+| LSQ空闲槽序号预填充 | 1.105023 | 430.252 | 34,363.517 |
+| 窗口起点／main 9bf7020 | 1.105023 | 422.617 | 34,184.402 |
+
+乘法末级稀疏并行前缀（4513db0）：基于freq_prf_registered_decode_v140；相对当轮保留基线频率+0.000%、面积-0.003%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；高W1／默认W2也新跑各19/19及六perf，同周期；改动模块：booth 3组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。整核频率不变；ALU0/ALU1最差完整路径缩短约19%，保留作后续组合候选，已确认opt基线不变。[核验](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/comparison-current-baseline-main.json)。
+补充同模式STA：u_alu 2.217→1.788ns、u_alu1 2.231→1.805ns；均为经过ALU输出的最差完整路径，包含PRF与后端捕获，不代表纯乘法器延迟。使用既有网表、相同约束，分析受全局单实例锁保护，未新增综合或opt。[局部时序证据](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/local-alu-comparison.json)。
+首条diagnose数据到达2.306ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/synth/diagnose/all-path-origins.json)。
+
+PRF预译码读口分组（de2dd78）：基于freq_mul_sparse_prefix_b1_20261104；相对当轮保留基线频率+0.248%、面积+0.187%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；改动模块：booth 3组同源复用、prf 3组新跑、prf-masked 3组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。整核频率较第一轮提高0.248%、ALU局部路径继续缩短，保留作第三轮基线；最终opt尚未运行。[核验](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/comparison-current-baseline-main.json)。
+补充同模式STA：u_alu 2.217→1.679ns、u_alu1 2.231→1.738ns；均为经过ALU输出的最差完整路径，包含PRF与后端捕获，不代表纯乘法器延迟。使用既有网表、相同约束，分析受全局单实例锁保护，未新增综合或opt。[局部时序证据](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/local-alu-comparison.json)。
+首条diagnose数据到达2.299ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/synth/diagnose/all-path-origins.json)。
+
+LSQ查询比较分别寄存（6f644bd）：基于freq_prf_banked_read_b2_20261104；相对当轮保留基线频率-1.024%、面积+0.087%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；改动模块：booth 3组同源复用、prf 3组同源复用、prf-masked 3组同源复用、lsq 7组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。频率较第二轮下降约1.024%，不采用；第四轮从第二轮基线开始。[核验](../build/three_hour_20261027/freq_lsq_split_compare_b3_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_lsq_split_compare_b3_20261104/comparison-current-baseline-main.json)。
+首条diagnose数据到达2.329ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_lsq_split_compare_b3_20261104/synth/diagnose/all-path-origins.json)。
+
+LSQ年龄分段并行比较（9c5240c）：基于freq_prf_banked_read_b2_20261104；相对当轮保留基线频率+2.939%、面积+0.049%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；高W1／默认W2也新跑各19/19及六perf，同周期；改动模块：booth 3组同源复用、prf 3组同源复用、prf-masked 3组同源复用、lsq 7组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。频率较第二轮提高约2.939%，面积增加约0.049%，保留作后续基线；opt尚未运行。[核验](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/comparison-current-baseline-main.json)。
+补充同模式STA：u_alu 2.217→1.671ns、u_alu1 2.231→1.768ns；均为经过ALU输出的最差完整路径，包含PRF与后端捕获，不代表纯乘法器延迟。使用既有网表、相同约束，分析受全局单实例锁保护，未新增综合或opt。[局部时序证据](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/local-alu-comparison.json)。
+首条diagnose数据到达2.234ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/synth/diagnose/all-path-origins.json)。
+
+LSQ空闲槽年龄关系预更新（b42c869）：基于freq_lsq_parallel_age_b4_20261104；相对当轮保留基线频率-1.178%、面积+0.101%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；改动模块：booth 3组同源复用、prf 3组同源复用、prf-masked 3组同源复用、lsq 7组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。频率较第四轮下降约1.178%，不采用；第六轮从第四轮开始。[核验](../build/three_hour_20261027/freq_lsq_eager_age_b5_combo_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_lsq_eager_age_b5_combo_20261104/comparison-current-baseline-main.json)。
+首条diagnose数据到达2.261ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_lsq_eager_age_b5_combo_20261104/synth/diagnose/all-path-origins.json)。
+
+LSQ省去无效载荷清零（ab51de2）：基于freq_lsq_parallel_age_b4_20261104；相对当轮保留基线频率-1.921%、面积+0.083%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；改动模块：booth 3组同源复用、prf 3组同源复用、prf-masked 3组同源复用、lsq 7组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。频率较第四轮下降1.921%，不采用；第七轮从第四轮继续。[核验](../build/three_hour_20261027/freq_lsq_data_owner_b6_combo_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_lsq_data_owner_b6_combo_20261104/comparison-current-baseline-main.json)。
+首条diagnose数据到达2.295ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_lsq_data_owner_b6_combo_20261104/synth/diagnose/all-path-origins.json)。
+
+LSQ空闲槽序号预填充（c0aba5b）：基于freq_lsq_parallel_age_b4_20261104；相对当轮保留基线频率-1.345%、面积+0.290%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；高W1／默认W2也新跑各19/19及六perf，同周期；改动模块：booth 3组同源复用、prf 3组同源复用、prf-masked 3组同源复用、lsq 7组新跑。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；本版没有新跑全套ALL PASS或统计版结论。频率较第四轮下降1.345%，面积增加，不采用；恢复第四轮最优候选。[核验](../build/three_hour_20261027/freq_lsq_seq_preload_b7_combo_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_lsq_seq_preload_b7_combo_20261104/comparison-current-baseline-main.json)。
+首条diagnose数据到达2.282ns；[寄存器与标准单元连接映射](../build/three_hour_20261027/freq_lsq_seq_preload_b7_combo_20261104/synth/diagnose/all-path-origins.json)。
+
+七轮完成，保留第4轮9c5240c：diagnose436.116MHz／34,264.008µm²／IPC1.105023；相对窗口起点main同模式，频率+3.194%、面积+0.233%，IPC不变。最终候选三套配置各新跑19/19、六perf同周期；改动模块专项与同源复用范围见各轮核验。本窗口没有新跑全套ALL PASS或统计版结论。工作区保留该候选，主线与默认配置不改；未运行opt、未合main、未推送。已确认main opt仍为493.494MHz／32,862.550µm²，最终频率以未来新授权的同源opt为准。 日志记录20:44至23:15存在未确认原因的执行／观察空档，不计作连续优化时长。
+证据：[本轮结论](../build/freq_datapath_three_rounds_20261104/final-decision.json)。
+
+<!-- FREQ_DATAPATH_THREE_20261104_END -->
+
+<!-- FREQ_THREE_ROUNDS_20261104_BEGIN -->
+## 2026-11-04 三轮提频（已完成）
+
+同配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。窗口起点为结果独立采样＋乘法分组进位版，diag428.273MHz／34,188.994µm²、opt493.256MHz／32,742.775µm²；已确认main opt仍为493.494MHz／32,862.550µm²。本窗口只串行diagnose，未运行opt。
+
+| 同配置 diagnose | IPC | MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| CDB保证提示局部独热相位 | 1.105023 | 423.140 | 34,154.148 |
+| CDB双口并行仲裁 | 1.105023 | 424.896 | 34,151.436 |
+| lane1缓冲及PRF预译码提前采样 | 1.105023 | 423.666 | 34,195.730 |
+| 窗口起点 | 1.105023 | 428.273 | 34,188.994 |
+| main 9bf7020 | 1.105023 | 422.617 | 34,184.402 |
+
+CDB保证提示局部独热相位（26b376c）：相对当轮保留基线，频率-1.198%、面积-0.102%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过，13组CDB仲裁／保证提示专项通过。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降1.198%，不采用；下一轮恢复窗口起点。[核验](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.308ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/synth/diagnose/all-path-origins.json)。
+
+CDB双口并行仲裁（2bc4111）：相对当轮保留基线，频率-0.788%、面积-0.110%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过，13组CDB仲裁／保证提示专项通过。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降0.788%，不采用；第三轮继续从窗口起点开始。[核验](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.293ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/synth/diagnose/all-path-origins.json)。
+
+lane1缓冲及PRF预译码提前采样（da1e8eb）：相对当轮保留基线，频率-1.076%、面积+0.020%，IPC不变。高W2新跑19/19、六perf逐项同周期，后端W1/W2专项23,397项通过；高W1／默认W2也新跑各19/19及六perf。24冻结输入、23项Git源码、9库、工具／约束及SRAM形状核验；没有新跑全套ALL PASS或统计版结论。频率比起点下降1.076%、面积增加0.020%，不采用；三轮结束后恢复已确认opt最快的main生产RTL。[核验](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json)、[当前／基线／main对照](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/comparison-current-baseline-main.json)。
+
+首条diagnose路径到达2.300ns；寄存器归属及标准单元连接的一一对应见[路径映射](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/synth/diagnose/all-path-origins.json)。
+
+第三轮只修改lane1。同时提前采样lane0的草稿在后端DIV/REM专项出现8处失败，未进入综合；已撤销lane0部分，表中只记录修正后版本。
+
+三轮均未超过428.273MHz诊断起点，不采用新RTL；工作区生产RTL已恢复到main 9bf7020并核对一致。已确认最快opt仍为main的493.494MHz／32,862.550µm²；起点493.256MHz与三个新试验均以独立标签保留。main分支未修改，未推送。第三轮首条路径为alu_valid_q→LSQ查询快照，2.300ns；前两轮为数据缓存寄存块→LSQ表项更新。后续需同时对照main实际opt路径，继续拆分LSQ查询／更新的晚到控制条件。[本轮结论](../build/freq_three_rounds_20261104/final-decision.json)、[第三轮复现配置](../tools/perf_stats/profiles/frequency-lane1-buffer-sampling-20261104.json)。
+
+<!-- FREQ_THREE_ROUNDS_20261104_END -->
+
+<!-- RESULT_SAMPLING_OPT_20261104_BEGIN -->
+## 2026-11-04 结果独立采样＋乘法末级分组进位 opt（已完成）
+
+用户新授权的一次opt，源码1073e20／freq-result-sampling-prefix-trial-20261104；结果标签 `freq-result-sampling-prefix-opt-20261104`。高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置不改。
+
+| 同配置对照 | IPC | 频率 MHz | 面积 µm² | IPC×频率 |
+| --- | ---: | ---: | ---: | ---: |
+| 本轮候选 opt | 1.105023 | 493.256 | 32,742.775 | 545.059 |
+| 当前main 9bf7020 opt | 1.105023 | 493.494 | 32,862.550 | 545.322 |
+| 同源候选 diagnose | 1.105023 | 428.273 | 34,188.994 | 473.251 |
+
+相对main同配置opt：频率／吞吐 **-0.048%**、面积 **-0.364%**，IPC不变。相对同源diagnose：频率+15.173%、面积-4.230%；最终以opt实测为准。
+工具执行记录15.84分钟，墙钟跨度15.48分钟。24项冻结输入、23项Git／工作区非配置源码、工具、库、约束与SRAM形状均核验；原diagnose报告SHA未变。
+同源复用本日刚完成的高W2／高W1／默认W2三套各19/19和各六项perf同周期结果；W1/W2后端23,397项、完整乘积4,013,072项及ALU713,728项检查通过。普通／统计一致性复用同源证据；本次只综合，没有新跑全套ALL PASS结论。
+IPC>1.0985、面积<36,000µm²、频率≥300MHz的条件：通过；按既有评分表对应102分。频率未超过main，不升级已确认频率基线；试验源码和opt结果独立保留。main仍为9bf7020，本次未合并或推送。
+证据：[opt同源核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/opt-verification.json)、[main同模式对照](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/main-opt-comparison.json)、[功能验证范围](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json)、[复现配置](../tools/perf_stats/profiles/frequency-result-sampling-prefix-20261104.json)。
+
+首条opt路径到达1.981ns；寄存器映射为CDB仲裁相位寄存块→后端寄存块；组合锥中已追到派发操作数就绪判断，尚未把终点细化为具体字段，见[路径证据](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/synth/opt/all-path-origins.json)。
+
+<!-- RESULT_SAMPLING_OPT_20261104_END -->
+
+<!-- FREQ_TWO_ROUNDS_20261104_BEGIN -->
+## 2026-11-04 两轮提频（已完成）
+
+用户最新指令为连续两轮，以main 9bf7020的PRF预译码版为起点。相同高性能配置W2/ROB32/PRF64/IQ8/LSQ16/CDB2、16KiB数据缓存、3位局部历史；默认配置保持。已确认opt基线为493.494MHz／32,862.550µm²／IPC1.105023，本轮只串行diagnose。
+
+| 同配置 diagnose | IPC | 频率 MHz | 面积 µm² |
+| --- | ---: | ---: | ---: |
+| 结果数据独立采样 | 1.105023 | 425.426 | 34,198.092 |
+| 独立采样＋乘法末级分组进位 | 1.105023 | 428.273 | 34,188.994 |
+| 起点保留基线 v140 | 1.105023 | 422.617 | 34,184.402 |
+| main 9bf7020 | 1.105023 | 422.617 | 34,184.402 |
+
+结果数据独立采样：相对当轮基线频率+0.665%、面积+0.040%，IPC+0.000%。三套整核各新跑19/19，六perf周期与同源历史逐项一致；W1/W2后端专项新跑23,397项、0失败。普通／统计版一致性复用SHA匹配的同源证据；未改模块复用已有记录，没有本版新跑全套ALL PASS结论。24综合输入、23项Git非配置源码、工具／库／约束与SRAM形状均核对。[核验](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json)、[候选／基线／main对照](../build/three_hour_20261027/freq_payload_capture_r1_20261104/comparison-current-baseline-main.json)。
+
+独立采样＋乘法末级分组进位：相对当轮基线频率+0.669%、面积-0.027%，IPC+0.000%。三套整核各新跑19/19，六perf周期与同源历史逐项一致；W1/W2后端专项新跑23,397项、0失败。普通／统计版一致性复用SHA匹配的同源证据；未改模块复用已有记录，没有本版新跑全套ALL PASS结论。24综合输入、23项Git非配置源码、工具／库／约束与SRAM形状均核对。[核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/verification.json)、[候选／基线／main对照](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/comparison-current-baseline-main.json)。
+
+两轮首条diagnose路径均映射为alu_valid_q→LSQ查询快照，数据到达分别2.290／2.274ns；映射检查已核对标准单元连接的一一对应。后续优先检查访存查询资格网络。该两轮窗口只运行diagnose；后续新授权opt实测见上节，不由diagnose外推500MHz结论。复现：[组合配置](../tools/perf_stats/profiles/frequency-result-sampling-prefix-20261104.json)。
+
+两轮均有小幅诊断收益，保留第二轮1073e20／freq-result-sampling-prefix-trial-20261104作为独立候选：428.273MHz、34,188.994µm²、IPC1.105023；相对main同配置diagnose频率+1.338%、面积+0.013%，IPC不变。该窗口未运行opt；后续单次opt结果见上节。main 9bf7020保持；本轮未合main、未推送。
+
+<!-- FREQ_TWO_ROUNDS_20261104_END -->
+
 ## 2026-10-31 最优提频候选合入 main
 
 按用户指令，将 `feat/freq-post-opt-20261030` 的 `530df7c` 快进合入本地 main，并推送 origin/main。最终生产 RTL 与已验证的 PRF 预译码源码 `e1eca9e` 完全一致；此前乘法末级分组进位等试验已回退，保留历史实验记录。
@@ -887,6 +1142,27 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-10-30 | [冻结v146 IQ载入提示双路预选](../build/three_hour_20261027/freq_iq_split_load_hint_v146/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,146.042 (diag) | 416.599 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；整体频率下降1.424%，暂不采用；组合候选继续；两小时提频试验 |
 | 2026-10-30 | [冻结v147 IQ预选加乘法末级分组进位](../build/three_hour_20261027/freq_iq_mul_combined_v147/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,157.531 (diag) | 415.079 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；整核频率下降1.784%，暂不采用；两小时提频试验 |
 | 2026-10-30 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,181.631 (diag) | 418.643 (diag) | 三套配置各19/19，普通／统计版同周期；改动模块专项通过，未改模块复用已有结果；三套19/19；独立IQ普通／load提示12组及IW3兼容检查通过；等待组合对照；两小时提频试验 |
+| 2026-11-04 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) / 195e5a6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,198.092 (diag) | 425.426 (diag) | 三套新跑各19/19、六perf同周期、后端专项通过；同源统计复用；保留决定见本轮记录 |
+| 2026-11-04 | `freq-result-sampling-prefix-opt-20261104` / 1073e20 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,742.775 (opt) | 493.256 (opt) | 同源三套新跑各19/19、模块专项通过；一次opt核验完成，main未改；频率未超过main，不升级已确认频率基线；试验源码和opt结果独立保留 |
+| 2026-11-04 | [冻结 CDB保证提示局部独热相位](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json) / 26b376c | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,154.148 (diag) | 423.140 (diag) | 高W2 19/19、六perf同周期；模块专项覆盖见本轮记录；仅diag，未opt |
+| 2026-11-04 | [冻结 CDB双口并行仲裁](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json) / 2bc4111 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,151.436 (diag) | 424.896 (diag) | 高W2 19/19、六perf同周期；模块专项覆盖见本轮记录；仅diag，未opt |
+| 2026-11-04 | [冻结 lane1缓冲及PRF预译码提前采样](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json) / da1e8eb | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,195.730 (diag) | 423.666 (diag) | 三套新跑各19/19、六perf同周期；后端专项通过；仅diag，未opt |
+| 2026-11-05 | `freq-sparse-prefix-b1-opt-20261105` / 4513db0 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,923.669 (opt) | 492.544 (opt) | 同源三套各19/19、六perf同周期；模块专项通过；独立opt补测，main未改 |
+| 2026-11-05 | `freq-prf-banked-b2-opt-20261105` / de2dd78 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,850.973 (opt) | 499.512 (opt) | 同源高W2 19/19；PRF六组专项、六perf同周期；模块专项通过；独立opt补测，main未改 |
+| 2026-11-04 | [冻结 LSQ查询比较分别寄存](../build/three_hour_20261027/freq_lsq_split_compare_b3_20261104/verification.json) / 6f644bd | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,277.101 (diag) | 419.328 (diag) | 高W2 19/19、六perf同周期、模块专项覆盖见窗口记录；仅diag，未opt |
+| 2026-11-05 | `freq-seven-rounds-best-opt-20261104` / 9c5240c | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,839.017 (opt) | 458.166 (opt) | 同源三套各19/19、六perf同周期；改动模块专项通过；一次opt核验完成，main未改 |
+| 2026-11-04 | [冻结 LSQ空闲槽年龄关系预更新](../build/three_hour_20261027/freq_lsq_eager_age_b5_combo_20261104/verification.json) / b42c869 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,298.563 (diag) | 430.976 (diag) | 高W2 19/19、六perf同周期、模块专项覆盖见窗口记录；仅diag，未opt |
+| 2026-11-04 | [冻结 LSQ省去无效载荷清零](../build/three_hour_20261027/freq_lsq_data_owner_b6_combo_20261104/verification.json) / ab51de2 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,292.294 (diag) | 427.736 (diag) | 高W2 19/19、六perf同周期、模块专项覆盖见窗口记录；仅diag，未opt |
+| 2026-11-04 | [冻结 LSQ空闲槽序号预填充](../build/three_hour_20261027/freq_lsq_seq_preload_b7_combo_20261104/verification.json) / c0aba5b | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 34,363.517 (diag) | 430.252 (diag) | 三套新跑各19/19、六perf同周期、模块专项见窗口记录；仅diag，未opt |
+| 2026-11-05 | `freq-opt500-c1-opt-20261105` / 4a1b267 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,856.076 (opt) | 490.187 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-opt500-r1301-a-opt-20261105` / 2459e0c | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,797.727 (opt) | 499.269 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-opt500-r1301-b-opt-20261105` / 3968f33 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,707.025 (opt) | 492.071 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-opt500-r1301-phase-opt-20261105` / 6a71b8b | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,635.072 (opt) | 483.247 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-opt500-r1301-inverse-opt-20261105` / b5d1d68 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,898.577 (opt) | 472.979 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-query-four-r1-opt-20261105` / f13ee70 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,671.814 (opt) | 498.297 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-query-four-r2-opt-20261105` / ee1fdba | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,850.346 (opt) | 484.619 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-query-four-r3-opt-20261105` / 74abb00 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,839.134 (opt) | 487.387 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-query-four-r4-opt-20261105` / 0c9c1b6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,602.282 (opt) | 510.214 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1105,6 +1381,27 @@ ALU，必须先确认 IPC 不低于 0.60。
 | v146 IQ载入提示双路预选；两小时提频 | [冻结v146 IQ载入提示双路预选](../build/three_hour_20261027/freq_iq_split_load_hint_v146/verification.json) | 1.105023 | 0.836251 | 34,146.042 | 416.599 | — | — |
 | v147 IQ预选加乘法末级分组进位；两小时提频 | [冻结v147 IQ预选加乘法末级分组进位](../build/three_hour_20261027/freq_iq_mul_combined_v147/verification.json) | 1.105023 | 0.836251 | 34,157.531 | 415.079 | — | — |
 | v150 IQ访存类型位独热选择；两小时提频 | [冻结v150 IQ访存类型位独热选择](../build/three_hour_20261027/freq_iq_onehot_types_v150/verification.json) | 1.105023 | 0.836251 | 34,181.631 | 418.643 | — | — |
+| 20261104 结果数据独立采样 | [冻结 结果数据独立采样](../build/three_hour_20261027/freq_payload_capture_r1_20261104/verification.json) | 1.105023 | 0.836251 | 34,198.092 | 425.426 | — | — |
+| 20261104 独立采样＋乘法末级分组进位；opt已完成 | [opt核验](../build/three_hour_20261027/freq_payload_prefix_r2_20261104/opt-verification.json) | 1.105023 | 0.836251 | 34,188.994 | 428.273 | 32,742.775 | 493.256 |
+| 三轮提频：CDB保证提示局部独热相位 | [冻结 CDB保证提示局部独热相位](../build/three_hour_20261027/freq_qualified_hint_phase_r1_20261104/verification.json) | 1.105023 | — | 34,154.148 | 423.140 | — | — |
+| 三轮提频：CDB双口并行仲裁 | [冻结 CDB双口并行仲裁](../build/three_hour_20261027/freq_parallel_cdb_r2_20261104/verification.json) | 1.105023 | — | 34,151.436 | 424.896 | — | — |
+| 三轮提频：lane1缓冲及PRF预译码提前采样 | [冻结 lane1缓冲及PRF预译码提前采样](../build/three_hour_20261027/freq_buffer_capture_r3_20261104/verification.json) | 1.105023 | 0.836251 | 34,195.730 | 423.666 | — | — |
+| 第二组七轮：乘法末级稀疏并行前缀；opt已完成 | [opt核验](../build/three_hour_20261027/freq_mul_sparse_prefix_b1_20261104/opt-verification.json) | 1.105023 | 0.836251 | 34,183.323 | 422.617 | 32,923.669 | 492.544 |
+| 第二组七轮：PRF预译码读口分组；opt已完成 | [opt核验](../build/three_hour_20261027/freq_prf_banked_read_b2_20261104/opt-verification.json) | 1.105023 | — | 34,247.154 | 423.666 | 32,850.973 | 499.512 |
+| 第二组七轮：LSQ查询比较分别寄存 | [冻结 LSQ查询比较分别寄存](../build/three_hour_20261027/freq_lsq_split_compare_b3_20261104/verification.json) | 1.105023 | — | 34,277.101 | 419.328 | — | — |
+| 第二组七轮：LSQ年龄分段并行比较；opt已完成 | [opt核验](../build/three_hour_20261027/freq_lsq_parallel_age_b4_20261104/opt-verification.json) | 1.105023 | 0.836251 | 34,264.008 | 436.116 | 32,839.017 | 458.166 |
+| 第二组七轮：LSQ空闲槽年龄关系预更新 | [冻结 LSQ空闲槽年龄关系预更新](../build/three_hour_20261027/freq_lsq_eager_age_b5_combo_20261104/verification.json) | 1.105023 | — | 34,298.563 | 430.976 | — | — |
+| 第二组七轮：LSQ省去无效载荷清零 | [冻结 LSQ省去无效载荷清零](../build/three_hour_20261027/freq_lsq_data_owner_b6_combo_20261104/verification.json) | 1.105023 | — | 34,292.294 | 427.736 | — | — |
+| 第二组七轮：LSQ空闲槽序号预填充 | [冻结 LSQ空闲槽序号预填充](../build/three_hour_20261027/freq_lsq_seq_preload_b7_combo_20261104/verification.json) | 1.105023 | 0.836251 | 34,363.517 | 430.252 | — | — |
+| opt500第1轮：LSQ分段比较允许整体优化 | [opt核验](../build/three_hour_20261027/freq_lsq_flat_age_c1_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,856.076 | 490.187 |
+| opt500续窗第1轮：LSU选择树取消末端valid载荷门控 | [opt核验](../build/three_hour_20261027/freq_lp_payload_a_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,797.727 | 499.269 |
+| opt500续窗第2轮：LSU查询地址序号并行单热选择 | [opt核验](../build/three_hour_20261027/freq_lp_query_b_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,707.025 | 492.071 |
+| opt500续窗第3轮：LSU载荷优化配合CDB轮转相位缩窄 | [opt核验](../build/three_hour_20261027/freq_lp_query_ab_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,635.072 | 483.247 |
+| opt500续窗第4轮：CDB相位反相存储配合LSU载荷优化 | [opt核验](../build/three_hour_20261027/freq_cdb_phase_inverse_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,898.577 | 472.979 |
+| 查询提频新第1轮：LSU地址随最老选择树传递 | [opt核验](../build/three_hour_20261027/freq_lp_address_tree_r1_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,671.814 | 498.297 |
+| 查询提频新第2轮：LSQ按查询槽位读取缓存年龄关系 | [opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,850.346 | 484.619 |
+| 查询提频新第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | [opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,839.134 | 487.387 |
+| 查询提频新第4轮：最优基线单独加入CDB提示相位复制 | [opt核验](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,602.282 | 510.214 |
 
 新增行的“—”表示没有对应同源 opt 数据；不复用历史 main 或其他候选的 opt。
 
