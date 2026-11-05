@@ -285,10 +285,8 @@ module lsu #(
   // owner is too. Keep cancellation off the age tree and payload mux.
   assign lp_select_valid = lp_raw_select_valid &&
       !(squash_valid && (lp_tree_seq[1] > squash_seq));
-  // Downstream payload selection and q capture already qualify LP ownership.
-  // Invalid-tree payload is unused, so keep valid off this wide data path.
-  assign lp_select_id = lp_tree_id[1];
-  assign lp_best_seq = lp_tree_seq[1];
+  assign lp_select_id = lp_tree_valid[1] ? lp_tree_id[1] : '0;
+  assign lp_best_seq = lp_tree_valid[1] ? lp_tree_seq[1] : 32'hffff_ffff;
 
   // Empty query stage may present a selected LP owner immediately. If the
   // LSQ snapshot stalls, capture it in q exactly as before; accepted direct
@@ -306,8 +304,15 @@ module lsu #(
   wire candidate_unsigned = lp_raw_select_valid ? lp_unsigned[lp_select_id] : issue_mem_unsigned;
   wire candidate_illegal = lp_raw_select_valid ? lp_illegal[lp_select_id] : issue_illegal;
   wire [LW-1:0] query_id = q_valid ? q_id : candidate_id;
-  wire [31:0] query_addr = q_valid ? q_addr : candidate_addr;
-  wire [31:0] query_seq = q_valid ? q_seq : candidate_seq;
+  // Exclusive ownership permits parallel data selection for the LSQ query.
+  wire query_from_q = q_valid;
+  wire query_from_lp = !q_valid && lp_raw_select_valid;
+  wire query_from_issue = !q_valid && !lp_raw_select_valid;
+  wire [31:0] query_addr = (q_addr & {32{query_from_q}}) |
+      (lp_addr[lp_select_id*32 +: 32] & {32{query_from_lp}}) |
+      (issue_addr & {32{query_from_issue}});
+  wire [31:0] query_seq = (q_seq & {32{query_from_q}}) |
+      (lp_best_seq & {32{query_from_lp}}) | (issue_seq & {32{query_from_issue}});
   wire [PW-1:0] query_tag = q_valid ? q_tag : candidate_tag;
   wire [1:0] query_size = q_valid ? q_size : candidate_size;
   wire query_unsigned = q_valid ? q_unsigned : candidate_unsigned;
