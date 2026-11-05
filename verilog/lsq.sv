@@ -290,7 +290,7 @@ module lsq #(
   generate
     for (qg = 0; qg < D; qg = qg + 1) begin : gen_query_compare
       wire age_older;
-      (* keep_hierarchy = "yes" *) lsq_age_compare32 u_age_compare(
+      lsq_age_compare32 u_age_compare(
         .a(seq[qg*32+:32]),.b(query_seq),.older(age_older));
       wire older_store=valid[qg] && is_store[qg] && age_older;
 `ifndef SYNTHESIS
@@ -645,7 +645,7 @@ module lsq #(
 endmodule
 
 // Unsigned lexicographic comparison; byte comparisons run concurrently.
-(* keep_hierarchy = "yes" *) module lsq_age_compare32(
+module lsq_age_compare32(
   input wire [31:0] a,b,
   output wire older
 );
