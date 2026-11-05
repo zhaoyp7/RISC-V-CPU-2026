@@ -1,0 +1,112 @@
+{
+  "generator": "tools/config_gen.py",
+  "generator_args": [
+    "--issue-width",
+    "2",
+    "--rob",
+    "32",
+    "--prf",
+    "64",
+    "--dcache-enable",
+    "1",
+    "--dcache-index-bits",
+    "2",
+    "--dcache-ways",
+    "2",
+    "--line-cache-enable",
+    "1",
+    "--line-cache-index-bits",
+    "9"
+  ],
+  "generated_cpu_config_sha256": "438e66e6183a721296ab13b4b384f9a5f00b90036cae9ad2652080e5559184df",
+  "default_cpu_config_modified": false,
+  "name": "main-frequency-510-opt-20261105",
+  "source_commit": "e66c0274bb089f93e5af3c74737278f782f054a8",
+  "source_tag": "main-freq-510-opt-20261105",
+  "opt_checkpoint_tag": "freq-query-four-best-opt-20261105",
+  "measurement_mode": "opt",
+  "final_opt_confirmed": true,
+  "ipc_geomean": 1.1050225312414483,
+  "fmax_mhz": 510.21425012456405,
+  "area_um2": 32602.282005995876,
+  "opt_report_sha256": "41f29abf96577a130838d3296f8493bd01b2f81c2d2b9d648d600167fdc761e5",
+  "strictly_above_500_mhz": true,
+  "target_thresholds_met": true,
+  "same_source_three_profiles": [
+    {
+      "profile": "high_w2",
+      "artifact": "freq_hint_phase_only_r4_20261105",
+      "correctness": 19,
+      "perf_cases": 6,
+      "cycles_identical_to_reference": true,
+      "ipc_geomean": 1.1050225312414483,
+      "sim_sha256": "5aa9ce8dab0817bae871b715962fc0abb8c16902265d815b1c15a72e74c0eae0",
+      "same_nonconfiguration_sources": true,
+      "actual_prf_words": 64,
+      "actual_cache_lines": 512,
+      "reference": "freq_prf_registered_decode_v140"
+    },
+    {
+      "profile": "high_w1",
+      "artifact": "freq_hint_phase_only_r4_20261105_w1",
+      "correctness": 19,
+      "perf_cases": 6,
+      "cycles_identical_to_reference": true,
+      "ipc_geomean": 0.8362511237607829,
+      "sim_sha256": "60a766e708a20637de1eaf3b5792cc4dfea6a2fc7bb80279c5e2fc043a56b04f",
+      "same_nonconfiguration_sources": true,
+      "actual_prf_words": 64,
+      "actual_cache_lines": 512,
+      "reference": "freq_clean_v152_w1"
+    },
+    {
+      "profile": "default_w2",
+      "artifact": "freq_hint_phase_only_r4_20261105_default",
+      "correctness": 19,
+      "perf_cases": 6,
+      "cycles_identical_to_reference": true,
+      "ipc_geomean": 0.6567251193518457,
+      "sim_sha256": "2d8758afee9cda1107ed5afdb2928e226dfe4a861f2a1b7546593bd4ab360658",
+      "same_nonconfiguration_sources": true,
+      "actual_prf_words": 48,
+      "actual_cache_lines": 0,
+      "reference": "freq_clean_v152_default_w2"
+    }
+  ],
+  "functional_verification_artifact": "build/three_hour_20261027/freq_hint_phase_only_r4_20261105/functional-verification.json",
+  "opt_verification_artifact": "build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json",
+  "new_whole_suite_all_pass": true,
+  "new_statistics": false,
+  "critical_path": {
+    "startpoint": "_503810_/QN",
+    "endpoint": "_494395_/D",
+    "arrival_ns": 1.9000000000000001
+  },
+  "merged_candidate_commit": "107bee69924480ce5e70e93d4c7e90b20c495b68",
+  "measured_source_commit": "0c9c1b6d7b8c5e16c61e01fffa742dc729e26bc6",
+  "measured_source_tag": "freq-query-four-r4-trial-final-20261105",
+  "performance_results_reused": true,
+  "new_opt_run": false,
+  "whole_suite": {
+    "command": [
+      "sh",
+      "test/run_all.sh"
+    ],
+    "environment": {
+      "APPIMAGE_EXTRACT_AND_RUN": "1",
+      "CPU_UNIT_JOBS": "1"
+    },
+    "groups": 46,
+    "all_pass": true,
+    "log": "build/main_510_acceptance_20261105/run-all.log",
+    "log_sha256": "b9a58b434926efdd60a13c561b9c29deec8e95689b8a042ae2a0e4ab0bc0b1d5",
+    "elapsed_seconds": 1388.420038819022
+  },
+  "merge_source_equivalence": {
+    "nonconfig_inputs": 23,
+    "default_configuration_unchanged": true,
+    "official_flow_unchanged": true
+  },
+  "reused_opt_verification_artifact": "build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json",
+  "main_before": "9bf70203d89ba0904c88a72753a349cff13a2dbf"
+}
