@@ -4,6 +4,8 @@
 
 > **2026-11-05 起的持续工作规则：** 每轮优化通过必要功能测试后运行一次 **opt**，以同配置opt频率、面积配合同源IPC判断是否保留，无需逐轮另行询问opt授权。diagnose仅在定位瓶颈时按需使用。所有综合严格串行；每轮综合结束后列出当前候选／保留基线／main的同配置同模式对照，并更新本文件的完整核心及频率表。此规则覆盖此前“opt需单独授权”和“仅diagnose筛选”的后续工作约定；下文历史窗口记录保持原样。
 
+> **调度更新：** 改动模块专项、六项perf及三套配置各至少13项基础整核用例通过并核验同源后，可让一次串行opt与剩余长回归并行。最终采纳PPA仍须三套整核各19/19及完整同源核验全部通过；回归失败即取消该候选综合。此安排不增加综合并发数。
+
 <!-- FREQ_QUERY_FOUR_20261105_BEGIN -->
 ## 2026-11-05 新四轮查询路径提频（进行中）
 
@@ -13,6 +15,7 @@
 | --- | ---: | ---: | ---: |
 | 第1轮：LSU地址随最老选择树传递 | 1.105023 | 498.297 | 32,671.814 |
 | 第2轮：LSQ按查询槽位读取缓存年龄关系 | 1.105023 | 484.619 | 32,850.346 |
+| 第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | 1.105023 | 487.387 | 32,839.134 |
 | 起点基线 | 1.105023 | 499.512 | 32,850.973 |
 | 当前保留最优 | 1.105023 | 499.512 | 32,850.973 |
 | main | 1.105023 | 493.494 | 32,862.550 |
@@ -24,6 +27,11 @@
 [opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/synth/opt/all-path-origins.json)。
 
 本轮另有年龄查询独立参考四组，共1,241,971项，零失败；覆盖双路分配、完整32位边界／回绕、相等序号、未知地址、部分写、快照停顿／flush及squash后槽位复用。三个新增／适配测试输入亦与Git源码核验。
+
+第3轮缓存年龄查询配合CDB提示专用相位寄存器，源码`74abb00`，结果标签`freq-query-four-r3-opt-20261105`。相对当轮保留基线，频率／吞吐-2.427%，面积-0.036%，IPC+0.000%；opt耗时16.83分钟。新跑高W2／高W1／默认W2各19/19、各六perf同周期；LSU四档、LSQ七组复用已核验同源结果；后端W1/W2共23,397项新跑通过。CDB十三组专项新跑通过。未改ALU／PRF复用SHA匹配专项；没有本轮全套ALL PASS或统计版结论。24冻结输入、23项Git源码、9库、同工具／约束与SRAM形状均核验。
+[opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json)、[功能核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/functional-verification.json)、[关键路径](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/synth/opt/all-path-origins.json)。
+
+本轮另有年龄查询独立参考四组（复用已核验同源结果），共1,241,971项，零失败；覆盖双路分配、完整32位边界／回绕、相等序号、未知地址、部分写、快照停顿／flush及squash后槽位复用。三个新增／适配测试输入亦与Git源码核验。
 
 <!-- FREQ_QUERY_FOUR_20261105_END -->
 
@@ -1147,6 +1155,7 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-11-05 | `freq-opt500-r1301-inverse-opt-20261105` / b5d1d68 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,898.577 (opt) | 472.979 (opt) | 三套新跑各19/19、六perf同周期；LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r1-opt-20261105` / f13ee70 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,671.814 (opt) | 498.297 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r2-opt-20261105` / ee1fdba | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,850.346 (opt) | 484.619 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
+| 2026-11-05 | `freq-query-four-r3-opt-20261105` / 74abb00 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,839.134 (opt) | 487.387 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1384,6 +1393,7 @@ ALU，必须先确认 IPC 不低于 0.60。
 | opt500续窗第4轮：CDB相位反相存储配合LSU载荷优化 | [opt核验](../build/three_hour_20261027/freq_cdb_phase_inverse_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,898.577 | 472.979 |
 | 查询提频新第1轮：LSU地址随最老选择树传递 | [opt核验](../build/three_hour_20261027/freq_lp_address_tree_r1_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,671.814 | 498.297 |
 | 查询提频新第2轮：LSQ按查询槽位读取缓存年龄关系 | [opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,850.346 | 484.619 |
+| 查询提频新第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | [opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,839.134 | 487.387 |
 
 新增行的“—”表示没有对应同源 opt 数据；不复用历史 main 或其他候选的 opt。
 
