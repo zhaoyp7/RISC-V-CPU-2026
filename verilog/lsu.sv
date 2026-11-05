@@ -285,10 +285,8 @@ module lsu #(
   // owner is too. Keep cancellation off the age tree and payload mux.
   assign lp_select_valid = lp_raw_select_valid &&
       !(squash_valid && (lp_tree_seq[1] > squash_seq));
-  // Downstream payload selection and q capture already qualify LP ownership.
-  // Invalid-tree payload is unused, so keep valid off this wide data path.
-  assign lp_select_id = lp_tree_id[1];
-  assign lp_best_seq = lp_tree_seq[1];
+  assign lp_select_id = lp_tree_valid[1] ? lp_tree_id[1] : '0;
+  assign lp_best_seq = lp_tree_valid[1] ? lp_tree_seq[1] : 32'hffff_ffff;
 
   // Empty query stage may present a selected LP owner immediately. If the
   // LSQ snapshot stalls, capture it in q exactly as before; accepted direct
