@@ -20,9 +20,12 @@ run_one 2 16 "$@"
 run_one 1 32 "$@"
 run_one 2 32 "$@"
 
-# The age comparator also has a direct unsigned 32-bit arithmetic reference.
-python3 "$root/tools/unit/build.py" \
-    --top lsq_age_compare32 --tb "$here/age_compare_tb.cpp" \
-    --out "$here/build/age_compare" \
-    --sources "$root/verilog/rv32_defs.sv" "$root/verilog/cpu_config.sv" \
-              "$root/verilog/if_defs.sv" "$root/verilog/lsq.sv" "$@"
+# Run the primitive reference when the selected RTL contains that helper.
+# Variants using the native comparison are covered by the query matrix above.
+if grep -Eq '(^|[[:space:]])module[[:space:]]+lsq_age_compare32[[:space:]]*\(' "$root/verilog/lsq.sv"; then
+    python3 "$root/tools/unit/build.py" \
+        --top lsq_age_compare32 --tb "$here/age_compare_tb.cpp" \
+        --out "$here/build/age_compare" \
+        --sources "$root/verilog/rv32_defs.sv" "$root/verilog/cpu_config.sv" \
+                  "$root/verilog/if_defs.sv" "$root/verilog/lsq.sv" "$@"
+fi

@@ -289,15 +289,8 @@ module lsq #(
   genvar qg;
   generate
     for (qg = 0; qg < D; qg = qg + 1) begin : gen_query_compare
-      wire age_older;
-      lsq_age_compare32 u_age_compare(
-        .a(seq[qg*32+:32]),.b(query_seq),.older(age_older));
-      wire older_store=valid[qg] && is_store[qg] && age_older;
-`ifndef SYNTHESIS
-      always_ff @(posedge clk)if(!reset && valid[qg] && query_valid && query_ready)
-        if(age_older!=(seq[qg*32+:32]<query_seq))
-          $fatal(1,"segmented age compare differs from unsigned reference");
-`endif
+      wire older_store = valid[qg] && is_store[qg] &&
+                         (seq[qg*32 +: 32] < query_seq);
       assign query_unknown[qg] = older_store && !addr_known[qg];
       assign query_match[qg] = older_store && addr_known[qg] &&
                                (addr[qg*32+2 +: 30] == query_addr[31:2]);
@@ -642,18 +635,4 @@ module lsq #(
       st_clear, st_alloc, st_full_cycles, st_count_sum, st_max_count);
 `endif
 
-endmodule
-
-// Unsigned lexicographic comparison; byte comparisons run concurrently.
-module lsq_age_compare32(
-  input wire [31:0] a,b,
-  output wire older
-);
-  wire [3:0] less,equal;
-  for(genvar byte_index=0;byte_index<4;byte_index=byte_index+1)begin:gen_byte
-    assign less[byte_index]=a[byte_index*8+:8]<b[byte_index*8+:8];
-    assign equal[byte_index]=a[byte_index*8+:8]==b[byte_index*8+:8];
-  end
-  assign older=less[3] | (equal[3]&less[2]) |
-    (equal[3]&equal[2]&less[1]) | (equal[3]&equal[2]&equal[1]&less[0]);
 endmodule
